@@ -3,6 +3,7 @@ import { createParser, type EventSourceMessage } from 'eventsource-parser'
 import { getAgentServerUrl } from '@/lib/browseros/helpers'
 import { mcpServerStorage } from '@/lib/mcp/mcpServerStorage'
 import { buildChatRequestBody } from '@/lib/messaging/server/buildChatRequestBody'
+import { getSessionTokenHeaders } from '@/lib/rpc/session-token'
 import type { ChatMode } from '@/modules/chat/chat-types'
 import { personalizationStorage } from '../personalization/personalizationStorage'
 import { scheduleSystemPrompt } from './scheduleSystemPrompt'
@@ -90,6 +91,7 @@ export async function getChatServerResponse(
     signal: request.signal,
     headers: {
       'Content-Type': 'application/json',
+      ...getSessionTokenHeaders(),
     },
     body: JSON.stringify({
       messages: [{ role: 'user', content: request.message }],

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -172,6 +172,10 @@ async function main(): Promise<void> {
   }
 
   stackEnv.VITE_BROWSEROS_SERVER_PORT = String(serverPort)
+  if (!stackEnv.BROWSEROS_SESSION_TOKEN) {
+    stackEnv.BROWSEROS_SESSION_TOKEN = randomBytes(32).toString('hex')
+  }
+  stackEnv.VITE_BROWSEROS_SESSION_TOKEN = stackEnv.BROWSEROS_SESSION_TOKEN
 
   log('info', `Loaded ${AGENT_ENV}`)
   log(

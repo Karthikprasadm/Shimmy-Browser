@@ -4,6 +4,7 @@ import {
   defaultProviderIdStorage,
 } from '@/lib/llm-providers/storage'
 import type { LlmProviderConfig } from '@/lib/llm-providers/types'
+import { getSessionTokenHeaders } from '@/lib/rpc/session-token'
 import { listProvidersOrNull } from '@/modules/llm-providers/llm-providers.api'
 import {
   findChatProviderById,
@@ -78,7 +79,10 @@ export async function refinePrompt(params: {
 
     const response = await fetch(`${agentServerUrl}/refine-prompt`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...getSessionTokenHeaders(),
+      },
       signal: combinedSignal,
       body: JSON.stringify({
         prompt: params.prompt,

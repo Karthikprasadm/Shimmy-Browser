@@ -86,7 +86,9 @@ export default defineConfig({
     host_permissions: ['http://127.0.0.1/*', '<all_urls>'],
     content_security_policy: {
       extension_pages:
-        "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
+        env.NODE_ENV === 'production'
+          ? "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+          : "script-src 'self' 'wasm-unsafe-eval' http://localhost:3000; object-src 'self';",
     },
   },
   vite: () => ({

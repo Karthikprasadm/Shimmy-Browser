@@ -4,6 +4,7 @@ import {
   attachWebRequestBlocker,
   initializeAdblocker,
   normalizeRequestType,
+  type ShieldsRuntime,
 } from './shimmy-adblock'
 
 const originalChrome = (globalThis as typeof globalThis & { chrome?: unknown })
@@ -187,5 +188,54 @@ describe('shimmy-adblock adapter', () => {
 
     const result = await initializeAdblocker()
     expect(result).toEqual({ backend: 'ghostery-fallback' })
+  })
+
+  it('tracks blocked counts and respects per-site disabledHosts toggle', () => {
+    let capturedListener:
+      | ((
+          details: chrome.webRequest.OnBeforeRequestDetails,
+        ) => chrome.webRequest.BlockingResponse | undefined)
+      | undefined
+    const mockWebRequest = {
+      onBeforeRequest: {
+        addListener: (fn: typeof capturedListener) => {
+          capturedListener = fn
+        },
+        removeListener: mock(() => {}),
+      },
+    } as unknown as typeof chrome.webRequest
+
+    const engine = {
+      shouldBlock: (url: string) => url.includes('tracker.example.net'),
+    }
+    const runtime: ShieldsRuntime = {
+      engine,
+      backend: 'adblock-rust-wasm',
+      disabledHosts: new Set(['allowed.example.org']),
+      totalBlocked: 0,
+      hostBlocked: {},
+      lastUpdatedAt: null,
+    }
+
+    attachWebRequestBlocker(engine, mockWebRequest, runtime)
+
+    const blocked = capturedListener?.({
+      url: 'https://tracker.example.net/p.gif',
+      initiator: 'https://news.example.org',
+      type: 'image',
+      method: 'GET',
+    } as chrome.webRequest.OnBeforeRequestDetails)
+    expect(blocked).toEqual({ cancel: true })
+    expect(runtime.totalBlocked).toBe(1)
+    expect(runtime.hostBlocked['news.example.org']).toBe(1)
+
+    const bypassed = capturedListener?.({
+      url: 'https://tracker.example.net/p.gif',
+      initiator: 'https://allowed.example.org',
+      type: 'image',
+      method: 'GET',
+    } as chrome.webRequest.OnBeforeRequestDetails)
+    expect(bypassed).toBeUndefined()
+    expect(runtime.totalBlocked).toBe(1)
   })
 })

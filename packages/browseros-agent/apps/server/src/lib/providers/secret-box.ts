@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { execFileSync } from 'node:child_process'
 import {
   createCipheriv,
   createDecipheriv,
@@ -15,6 +16,9 @@ import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
 
 const ENVELOPE_PREFIX = 'enc:v1:'
+const DPAPI_PREFIX = 'dpapi:v1:'
+const KEYCHAIN_SERVICE = 'shimmy-browser-secrets'
+const KEYCHAIN_ACCOUNT = 'master-key'
 const ALGORITHM = 'aes-256-gcm'
 const IV_BYTES = 12
 
@@ -29,6 +33,81 @@ function deriveKey(raw: string): Buffer {
   return createHash('sha256').update(raw, 'utf8').digest()
 }
 
+function readOsKeychainKey(): string | null {
+  if (process.platform !== 'darwin') return null
+  try {
+    const out = execFileSync(
+      'security',
+      [
+        'find-generic-password',
+        '-s',
+        KEYCHAIN_SERVICE,
+        '-a',
+        KEYCHAIN_ACCOUNT,
+        '-w',
+      ],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    ).trim()
+    return out || null
+  } catch {
+    return null
+  }
+}
+
+function writeOsKeychainKey(base64Key: string): boolean {
+  if (process.platform !== 'darwin') return false
+  try {
+    execFileSync(
+      'security',
+      [
+        'add-generic-password',
+        '-U',
+        '-s',
+        KEYCHAIN_SERVICE,
+        '-a',
+        KEYCHAIN_ACCOUNT,
+        '-w',
+        base64Key,
+      ],
+      { stdio: ['ignore', 'ignore', 'ignore'] },
+    )
+    return true
+  } catch {
+    return false
+  }
+}
+
+function dpapiProtect(base64Key: string): string | null {
+  if (process.platform !== 'win32') return null
+  try {
+    const cmd = `Add-Type -AssemblyName System.Security; $b = [Convert]::FromBase64String('${base64Key}'); $p = [System.Security.Cryptography.ProtectedData]::Protect($b, $null, [System.Security.Cryptography.DataProtectionScope]::CurrentUser); [Convert]::ToBase64String($p)`
+    const out = execFileSync(
+      'powershell',
+      ['-NoProfile', '-NonInteractive', '-Command', cmd],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    ).trim()
+    return out ? `${DPAPI_PREFIX}${out}` : null
+  } catch {
+    return null
+  }
+}
+
+function dpapiUnprotect(wrapped: string): string | null {
+  if (process.platform !== 'win32') return null
+  try {
+    const payload = wrapped.slice(DPAPI_PREFIX.length)
+    const cmd = `Add-Type -AssemblyName System.Security; $b = [Convert]::FromBase64String('${payload}'); $p = [System.Security.Cryptography.ProtectedData]::Unprotect($b, $null, [System.Security.Cryptography.DataProtectionScope]::CurrentUser); [Convert]::ToBase64String($p)`
+    const out = execFileSync(
+      'powershell',
+      ['-NoProfile', '-NonInteractive', '-Command', cmd],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+    ).trim()
+    return out || null
+  } catch {
+    return null
+  }
+}
+
 function resolveKey(): Buffer {
   const envKey = process.env.BROWSEROS_SECRETS_KEY?.trim()
   if (envKey) {
@@ -41,24 +120,36 @@ function resolveKey(): Buffer {
   const keyFile = defaultKeyFilePath()
   if (cachedKey && cachedKeySource === `file:${keyFile}`) return cachedKey
 
+  const keychainRaw = readOsKeychainKey()
+  if (keychainRaw) {
+    const buf = Buffer.from(keychainRaw, 'base64')
+    cachedKey = buf.length === 32 ? buf : deriveKey(keychainRaw)
+    cachedKeySource = `file:${keyFile}`
+    return cachedKey
+  }
+
   if (existsSync(keyFile)) {
     const raw = readFileSync(keyFile, 'utf8').trim()
     if (raw.length > 0) {
-      cachedKey = Buffer.from(raw, 'base64')
-      if (cachedKey.length !== 32) {
-        cachedKey = deriveKey(raw)
+      const decoded = raw.startsWith(DPAPI_PREFIX)
+        ? (dpapiUnprotect(raw) ?? '')
+        : raw
+      if (decoded.length > 0) {
+        const buf = Buffer.from(decoded, 'base64')
+        cachedKey = buf.length === 32 ? buf : deriveKey(decoded)
+        cachedKeySource = `file:${keyFile}`
+        return cachedKey
       }
-      cachedKeySource = `file:${keyFile}`
-      return cachedKey
     }
   }
 
-  mkdirSync(dirname(keyFile), { recursive: true })
   const generated = randomBytes(32)
-  writeFileSync(keyFile, generated.toString('base64'), {
-    encoding: 'utf8',
-    mode: 0o600,
-  })
+  const b64 = generated.toString('base64')
+  if (!writeOsKeychainKey(b64)) {
+    mkdirSync(dirname(keyFile), { recursive: true })
+    const toStore = dpapiProtect(b64) ?? b64
+    writeFileSync(keyFile, toStore, { encoding: 'utf8', mode: 0o600 })
+  }
   cachedKey = generated
   cachedKeySource = `file:${keyFile}`
   return cachedKey

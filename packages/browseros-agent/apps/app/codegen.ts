@@ -26,7 +26,13 @@ const ignoresList = ignorePatterns.ignores?.map((each) => `!${each}`) ?? []
 
 const config: CodegenConfig = {
   schema: schemaPath,
-  documents: ['./**/*.tsx', './**/*.ts', ...ignoresList],
+  documents: [
+    './**/*.tsx',
+    './**/*.ts',
+    '!**/*.d.ts',
+    '!**/adblock/pkg/**',
+    ...ignoresList,
+  ],
   ignoreNoDocuments: true,
   generates: {
     './generated/graphql/': {

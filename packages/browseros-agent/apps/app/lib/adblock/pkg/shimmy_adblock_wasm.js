@@ -182,10 +182,10 @@ if (Symbol.dispose)
 function __wbg_get_imports() {
   const import0 = {
     __proto__: null,
-    __wbg___wbindgen_throw_344f42d3211c4765: (arg0, arg1) => {
+    __wbg___wbindgen_throw_344f42d3211c4765: function (arg0, arg1) {
       throw new Error(getStringFromWasm0(arg0, arg1))
     },
-    __wbindgen_cast_0000000000000001: (arg0, arg1) => {
+    __wbindgen_cast_0000000000000001: function (arg0, arg1) {
       // Cast intrinsic for `Ref(String) -> Externref`.
       const ret = getStringFromWasm0(arg0, arg1)
       return addHeapObject(ret)
@@ -254,7 +254,7 @@ function getObject(idx) {
   return heap[idx]
 }
 
-const heap = new Array(1024).fill(undefined)
+let heap = new Array(1024).fill(undefined)
 heap.push(undefined, null, true, false)
 
 let heap_next = heap.length
@@ -336,7 +336,7 @@ function decodeText(ptr, len) {
 const cachedTextEncoder = new TextEncoder()
 
 if (!('encodeInto' in cachedTextEncoder)) {
-  cachedTextEncoder.encodeInto = (arg, view) => {
+  cachedTextEncoder.encodeInto = function (arg, view) {
     const buf = cachedTextEncoder.encode(arg)
     view.set(buf)
     return {

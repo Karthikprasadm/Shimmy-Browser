@@ -1,5 +1,6 @@
 import { Info, Keyboard } from 'lucide-react'
 import type { FC } from 'react'
+import { ShieldsControl } from '@/components/sidebar/ShieldsControl'
 import { ThemeAccentPicker } from '@/components/sidebar/ThemeAccentPicker'
 import { Button } from '@/components/ui/button'
 import {
@@ -79,6 +80,7 @@ export const SidebarUserFooter: FC<SidebarUserFooterProps> = ({
   return (
     <TooltipProvider delayDuration={0}>
       <div className="mt-auto space-y-1 border-t p-2">
+        <ShieldsControl expanded={expanded} />
         <ThemeAccentPicker expanded={expanded} onApplied={onApplied} />
         {expanded ? (
           shortcutsButton

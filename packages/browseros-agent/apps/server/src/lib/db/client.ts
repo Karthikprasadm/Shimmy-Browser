@@ -90,8 +90,6 @@ export function openBrowserOsDatabase(options: OpenDbOptions): DbHandle {
   sqlite.exec('PRAGMA journal_mode = WAL')
   sqlite.exec('PRAGMA foreign_keys = ON')
 
-  ensureSchemaCompatibility(sqlite)
-
   const db = drizzle(sqlite, { schema })
   if (options.runMigrations !== false) {
     if (migrationsDir) {
@@ -106,6 +104,8 @@ export function openBrowserOsDatabase(options: OpenDbOptions): DbHandle {
       bootstrapCurrentSchema(sqlite)
     }
   }
+
+  ensureSchemaCompatibility(sqlite)
 
   let isBusyTracker: (() => boolean) | undefined =
     typeof options.walAutoCheckpoint === 'object'
@@ -265,7 +265,7 @@ function isDrizzleJournal(
   )
 }
 
-function ensureSchemaCompatibility(sqlite: BunDatabase): void {
+export function ensureSchemaCompatibility(sqlite: BunDatabase): void {
   const checkAndAddColumn = (table: string, column: string, type: string) => {
     try {
       const columns = sqlite
@@ -274,7 +274,16 @@ function ensureSchemaCompatibility(sqlite: BunDatabase): void {
       if (columns.length > 0 && !columns.some((c) => c.name === column)) {
         sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`)
       }
-    } catch {}
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      if (!message.toLowerCase().includes('no such table')) {
+        logger.warn('Failed to ensure SQLite schema compatibility column', {
+          table,
+          column,
+          error: message,
+        })
+      }
+    }
   }
 
   checkAndAddColumn('providers', 'profile_id', 'text')

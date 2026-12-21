@@ -977,7 +977,7 @@ mod tests {
 
         fn take_marker_collision(&self) -> bool {
             self.marker_collisions_remaining
-                .fetch_update(Ordering::SeqCst, Ordering::SeqCst, |remaining| {
+                .try_update(Ordering::SeqCst, Ordering::SeqCst, |remaining| {
                     remaining.checked_sub(1)
                 })
                 .is_ok()

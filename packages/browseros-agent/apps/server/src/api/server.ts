@@ -18,6 +18,30 @@ import { KlavisService } from './services/klavis'
 import { ServerActivity } from './services/server-activity'
 import type { HttpServerConfig } from './types'
 
+/** Checks the loopback bind before Bun.serve so startup errors stay explicit. */
+async function assertPortAvailable(port: number): Promise<void> {
+  const net = await import('node:net')
+  return new Promise((resolve, reject) => {
+    const probe = net.createServer()
+
+    probe.once('error', (err: NodeJS.ErrnoException) => {
+      if (err.code === 'EADDRINUSE') {
+        reject(
+          Object.assign(new Error(`Port ${port} is already in use`), {
+            code: 'EADDRINUSE',
+          }),
+        )
+      } else {
+        reject(err)
+      }
+    })
+
+    probe.listen({ port, host: '127.0.0.1', exclusive: true }, () => {
+      probe.close(() => resolve())
+    })
+  })
+}
+
 /** Creates the Hono app and Bun server after wiring process-level dependencies. */
 export async function createHttpServer(config: HttpServerConfig): Promise<{
   server: ReturnType<typeof Bun.serve>
@@ -100,6 +124,8 @@ export async function createHttpServer(config: HttpServerConfig): Promise<{
       500,
     )
   })
+
+  await assertPortAvailable(port)
 
   const server = Bun.serve({
     fetch: (request, server) => app.fetch(request, { server }),

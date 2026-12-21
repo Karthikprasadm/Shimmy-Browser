@@ -60,7 +60,10 @@ describe('/chat server-owned run routes', () => {
       'http://localhost/panels/42',
       {
         method: 'DELETE',
-        headers: { Host: 'localhost', Origin: 'chrome-extension://assistant' },
+        headers: {
+          Host: 'localhost',
+          Origin: 'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk',
+        },
       },
       localServer,
     )

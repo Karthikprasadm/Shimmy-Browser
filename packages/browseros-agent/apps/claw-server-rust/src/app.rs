@@ -209,9 +209,12 @@ fn resolve_user_home_with(mut lookup: impl FnMut(&str) -> Option<OsString>) -> A
 }
 
 pub fn build_router(state: AppState) -> Router {
+    let dev_mode = state.config.dev_mode;
     http::router(state.clone())
         .with_state(state)
-        .layer(middleware::from_fn(http::request_context))
+        .layer(middleware::from_fn(move |req, next| {
+            http::request_context_with_dev_mode(req, next, dev_mode)
+        }))
 }
 
 #[cfg(test)]

@@ -301,7 +301,7 @@ fn assert_permissive_cors(headers: &HeaderMap) {
         headers
             .get(header::ACCESS_CONTROL_ALLOW_ORIGIN)
             .and_then(|value| value.to_str().ok()),
-        Some("*")
+        Some(BROWSERCLAW_EXTENSION_ORIGIN)
     );
     assert_eq!(
         headers
@@ -521,7 +521,7 @@ async fn unknown_path_preflight_remains_no_content() -> anyhow::Result<()> {
         "/api/v1/not-a-route",
         None,
         &[
-            ("origin", "https://example.com"),
+            ("origin", BROWSERCLAW_EXTENSION_ORIGIN),
             ("access-control-request-method", "POST"),
             ("access-control-request-headers", "content-type"),
         ],
@@ -532,6 +532,22 @@ async fn unknown_path_preflight_remains_no_content() -> anyhow::Result<()> {
     assert_eq!(status, StatusCode::NO_CONTENT);
     assert!(bytes.is_empty());
     assert_permissive_cors(&headers);
+
+    let (hostile_status, hostile_headers, _) = request_with_headers(
+        &app.router,
+        "OPTIONS",
+        "/api/v1/not-a-route",
+        None,
+        &[
+            ("origin", "https://example.com"),
+            ("access-control-request-method", "POST"),
+            ("access-control-request-headers", "content-type"),
+        ],
+        Body::empty(),
+    )
+    .await?;
+    assert_eq!(hostile_status, StatusCode::FORBIDDEN);
+    assert!(!hostile_headers.contains_key(header::ACCESS_CONTROL_ALLOW_ORIGIN));
     Ok(())
 }
 

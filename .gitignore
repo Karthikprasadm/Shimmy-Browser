@@ -46,3 +46,6 @@ packages/browseros/build/extensions/
 all_i_know.md
 generate_all_i_know.py
 .llm/
+# Local scratch outputs and generated adblock filter binary
+scratch/
+packages/browseros-agent/apps/app/public/easylist.bin

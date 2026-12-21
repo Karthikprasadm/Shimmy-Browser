@@ -161,13 +161,29 @@ async fn options_preflight(req: Request, next: Next) -> Response {
     next.run(req).await
 }
 
-pub async fn request_context(mut req: Request, next: Next) -> Response {
+pub async fn request_context(req: Request, next: Next) -> Response {
+    request_context_with_dev_mode(req, next, false).await
+}
+
+pub async fn request_context_with_dev_mode(
+    mut req: Request,
+    next: Next,
+    dev_mode: bool,
+) -> Response {
     let request_id = RequestId(Ulid::new().to_string());
     req.extensions_mut().insert(request_id.clone());
     let method = req.method().clone();
     let path = req.uri().path().to_string();
+    let is_recording_ingest = path == "/api/v1/recordings/events";
+    let is_protected_api =
+        path.starts_with("/api/v1/") || path == "/system/shutdown";
+    let allowed_origin = matched_api_origin(req.headers(), dev_mode);
     let reject_recording_origin =
-        path == "/api/v1/recordings/events" && !trusted_recording_origin(req.headers());
+        is_recording_ingest && !trusted_recording_origin(req.headers());
+    let reject_api_origin = !is_recording_ingest
+        && is_protected_api
+        && allowed_origin.is_none();
+    let allow_origin_header = allowed_origin.unwrap_or(BROWSERCLAW_EXTENSION_ORIGIN);
     let span = info_span!("http_request", request_id = %request_id.0, %method, %path);
     async move {
         let start = Instant::now();
@@ -176,6 +192,14 @@ pub async fn request_context(mut req: Request, next: Next) -> Response {
                 StatusCode::FORBIDDEN,
                 "forbidden",
                 "recording ingest is restricted to BrowserOS neo",
+                Some(&request_id),
+            )
+            .into_response()
+        } else if reject_api_origin {
+            CanonicalError::new(
+                StatusCode::FORBIDDEN,
+                "forbidden",
+                "origin not allowed",
                 Some(&request_id),
             )
             .into_response()
@@ -194,10 +218,10 @@ pub async fn request_context(mut req: Request, next: Next) -> Response {
             }
         }
         let headers = response.headers_mut();
-        if !reject_recording_origin {
+        if !reject_recording_origin && !reject_api_origin {
             headers.insert(
                 header::ACCESS_CONTROL_ALLOW_ORIGIN,
-                HeaderValue::from_static("*"),
+                HeaderValue::from_static(allow_origin_header),
             );
             headers.insert(
                 header::ACCESS_CONTROL_ALLOW_METHODS,
@@ -221,6 +245,25 @@ pub async fn request_context(mut req: Request, next: Next) -> Response {
 
 /// Stable origin derived from claw-app's manifest signing key.
 const BROWSERCLAW_EXTENSION_ORIGIN: &str = "chrome-extension://pjimfkbpehlcllblajnpfamdfjhhlgkc";
+const DEV_WEB_ORIGINS: &[&str] = &["http://localhost:5174", "http://127.0.0.1:5174"];
+
+fn matched_api_origin(
+    headers: &axum::http::HeaderMap,
+    dev_mode: bool,
+) -> Option<&'static str> {
+    match headers
+        .get(header::ORIGIN)
+        .and_then(|value| value.to_str().ok())
+    {
+        None => Some(BROWSERCLAW_EXTENSION_ORIGIN),
+        Some(BROWSERCLAW_EXTENSION_ORIGIN) => Some(BROWSERCLAW_EXTENSION_ORIGIN),
+        Some(origin) if dev_mode => DEV_WEB_ORIGINS
+            .iter()
+            .copied()
+            .find(|allowed| *allowed == origin),
+        Some(_) => None,
+    }
+}
 
 fn trusted_recording_origin(headers: &axum::http::HeaderMap) -> bool {
     match headers
@@ -246,5 +289,35 @@ async fn route_fallback(request: Request) -> StatusCode {
         StatusCode::NO_CONTENT
     } else {
         StatusCode::NOT_FOUND
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{BROWSERCLAW_EXTENSION_ORIGIN, matched_api_origin};
+    use axum::http::{HeaderMap, HeaderValue, header};
+
+    #[test]
+    fn matched_api_origin_allows_dev_web_only_in_dev_mode() {
+        let mut headers = HeaderMap::new();
+        headers.insert(
+            header::ORIGIN,
+            HeaderValue::from_static("http://localhost:5174"),
+        );
+        assert_eq!(matched_api_origin(&headers, false), None);
+        assert_eq!(
+            matched_api_origin(&headers, true),
+            Some("http://localhost:5174")
+        );
+
+        let mut ext = HeaderMap::new();
+        ext.insert(
+            header::ORIGIN,
+            HeaderValue::from_static(BROWSERCLAW_EXTENSION_ORIGIN),
+        );
+        assert_eq!(
+            matched_api_origin(&ext, false),
+            Some(BROWSERCLAW_EXTENSION_ORIGIN)
+        );
     }
 }

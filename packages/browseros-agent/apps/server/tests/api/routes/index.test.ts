@@ -313,4 +313,33 @@ describe('createApiRoutes', () => {
       ).status,
     ).toBe(403)
   })
+
+  it('rejects foreign browser extension origins and referers', async () => {
+    const app = createTestApp()
+    const foreignExt = 'chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+
+    const badOrigin = await app.request(
+      '/providers',
+      {
+        headers: {
+          Host: 'localhost',
+          Origin: foreignExt,
+        },
+      },
+      localServer,
+    )
+    expect(badOrigin.status).toBe(403)
+
+    const badReferer = await app.request(
+      '/providers',
+      {
+        headers: {
+          Host: 'localhost',
+          Referer: `${foreignExt}/popup.html`,
+        },
+      },
+      localServer,
+    )
+    expect(badReferer.status).toBe(403)
+  })
 })

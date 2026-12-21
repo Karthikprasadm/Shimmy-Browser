@@ -12,9 +12,19 @@ export type CorsOptions = Parameters<typeof cors>[0]
 const STATIC_ALLOWED_ORIGINS = new Set<string>([
   'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk',
 ])
-const EXTENSION_PROTOCOLS = new Set(['chrome-extension:', 'moz-extension:'])
+export const EXTENSION_PROTOCOLS = new Set([
+  'chrome-extension:',
+  'moz-extension:',
+])
 
 let cachedAllowedOrigins: Set<string> | null = null
+
+/** Extracts the exact origin string from a parsed URL, handling extension schemes whose `url.origin` is `"null"`. */
+export function extractOriginFromUrl(url: URL): string {
+  return EXTENSION_PROTOCOLS.has(url.protocol)
+    ? `${url.protocol}//${url.host}`
+    : url.origin
+}
 
 /**
  * Converts configured URLs into the exact origin strings browsers send.
@@ -23,10 +33,7 @@ let cachedAllowedOrigins: Set<string> | null = null
 function normalizeTrustedOrigin(value: string): string | null {
   try {
     const url = new URL(value)
-    const isExtensionOrigin = EXTENSION_PROTOCOLS.has(url.protocol)
-    const normalized = isExtensionOrigin
-      ? `${url.protocol}//${url.host}`
-      : url.origin
+    const normalized = extractOriginFromUrl(url)
 
     if (normalized === 'null' || url.host.length === 0) {
       logger.warn('Ignoring invalid BROWSEROS_TRUSTED_ORIGINS entry', {

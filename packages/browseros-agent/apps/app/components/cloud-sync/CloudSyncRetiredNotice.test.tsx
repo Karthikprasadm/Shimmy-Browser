@@ -29,7 +29,9 @@ describe('CloudSyncRetiredNotice', () => {
 
 describe('the copy', () => {
   const source = require('node:fs').readFileSync(
-    new URL('./CloudSyncRetiredNotice.tsx', import.meta.url).pathname,
+    require('node:url').fileURLToPath(
+      new URL('./CloudSyncRetiredNotice.tsx', import.meta.url),
+    ),
     'utf8',
   )
 

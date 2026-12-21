@@ -364,6 +364,51 @@ describe('database initialization', () => {
   }
 })
 
+describe('ensureSchemaCompatibility', () => {
+  it('logs unexpected errors and ignores no-such-table errors', async () => {
+    const { ensureSchemaCompatibility } = await import(
+      '../../../src/lib/db/client'
+    )
+    const { logger } = await import('../../../src/lib/logger')
+    const warnings: Array<[string, Record<string, unknown>]> = []
+    const origWarn = logger.warn.bind(logger)
+    logger.warn = ((msg: string, meta?: Record<string, unknown>) => {
+      warnings.push([msg, meta ?? {}])
+    }) as typeof logger.warn
+
+    try {
+      ensureSchemaCompatibility({
+        query: () => ({
+          all: () => {
+            throw new Error('no such table: providers')
+          },
+        }),
+        exec: () => {},
+      } as never)
+      expect(warnings).toHaveLength(0)
+
+      ensureSchemaCompatibility({
+        query: () => ({
+          all: () => [{ name: 'id' }],
+        }),
+        exec: () => {
+          throw new Error('database is locked')
+        },
+      } as never)
+      expect(warnings.length).toBeGreaterThan(0)
+      expect(warnings[0][0]).toContain(
+        'Failed to ensure SQLite schema compatibility column',
+      )
+      expect(warnings[0][1]).toMatchObject({
+        table: 'providers',
+        error: 'database is locked',
+      })
+    } finally {
+      logger.warn = origWarn
+    }
+  })
+})
+
 /**
  * Derived from the journal rather than transcribed.
  *

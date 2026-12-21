@@ -10,6 +10,7 @@ Before running the project, ensure you have the following installed:
 1. **Bun**: The primary package manager and runtime used in this project.
 2. **BrowserOS Chromium**: A custom Chromium fork that contains the necessary BrowserOS-specific APIs and permissions (like `"browserOS"`).
    * **Default Windows Path:** `C:\Users\<Your_Username>\AppData\Local\Chromium\Application\chrome.exe`
+   * **Important (Windows):** Standard Google Chrome (`C:\Program Files\Google\Chrome\Application\chrome.exe`) does **not** include the custom `chrome.browserOS` extension API or `--browseros-*` flags. Install the custom BrowserOS Chromium build (e.g., via `BrowserOS_installer.exe` or `BrowserOS_neo_installer.exe`) and point `BROWSEROS_BINARY` to that binary for full functionality.
 
 ---
 

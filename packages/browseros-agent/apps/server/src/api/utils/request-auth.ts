@@ -1,11 +1,9 @@
 import type { Context, MiddlewareHandler } from 'hono'
 import type { Env } from '../types'
-import { LOOPBACK_HOSTS } from './cors'
+import { extractOriginFromUrl, isAllowedOrigin, LOOPBACK_HOSTS } from './cors'
 import { isLocalhostRequest } from './security'
 
 export { LOOPBACK_HOSTS }
-
-const EXTENSION_PROTOCOLS = new Set(['chrome-extension:', 'moz-extension:'])
 
 export function isTrustedAppOrigin(origin: string | undefined): boolean {
   if (!origin) return false
@@ -20,7 +18,7 @@ export function isTrustedAppOrigin(origin: string | undefined): boolean {
       return true
     }
 
-    return EXTENSION_PROTOCOLS.has(url.protocol)
+    return isAllowedOrigin(extractOriginFromUrl(url))
   } catch {
     return false
   }

@@ -66,9 +66,9 @@ describe('BrowserClawPromoBanner', () => {
       }),
     )
 
-    expect(html).toContain('Meet BrowserOS neo — the browser for AI agents')
+    expect(html).toContain('Meet Shimmy — the browser for AI agents')
     expect(html).toContain(
-      'A new product from the BrowserOS team — free, open source, and ready to download',
+      'The browser for AI agents — free, open source, and ready to download',
     )
     expect(html).toContain('Check it out')
   })

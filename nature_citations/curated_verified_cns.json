@@ -1,0 +1,152 @@
+[
+  {
+    "doi": "10.1038/s41586-023-06792-0",
+    "title": "Autonomous chemical research with large language models",
+    "journal": "Nature",
+    "year": "2023",
+    "volume": "624",
+    "issue": "7992",
+    "page": "570-578",
+    "authors": [
+      "Boiko, Daniil A.",
+      "MacKnight, Robert",
+      "Kline, Ben",
+      "Gomes, Gabe"
+    ],
+    "abstract": "<jats:title>Abstract</jats:title>\n                  <jats:p>\n                    Transformer-based large language models are making significant strides in various fields, such as natural language processing\n                    <jats:sup>1–5</jats:sup>\n                    , biology\n                    <jats:sup>6,7</jats:sup>\n                    , chemistry\n                    <jats:sup>8–10</jats:sup>\n                    and computer programming\n                    <jats:sup>11,12</jats:sup>\n                    . Here, we show the development and capabilities of Coscientist, an artificial intelligence system driven by GPT-4 that autonomously designs, plans and performs complex experiments by incorporating large language models empowered by tools such as internet and documentation search, code execution and experimental automation. Coscientist showcases its potential for accelerating research across six diverse tasks, including the successful reaction optimization of palladium-catalysed cross-couplings, while exhibiting advanced capabilities for (semi-)autonomous experimental design and execution. Our findings demonstrate the versatility, efficacy and explainability of artificial intelligence systems like Coscientist in advancing research.\n                  </jats:p>"
+  },
+  {
+    "doi": "10.1038/s41562-021-01116-6",
+    "title": "The computational cost of active information sampling before decision-making under uncertainty",
+    "journal": "Nature Human Behaviour",
+    "year": "2021",
+    "volume": "5",
+    "issue": "7",
+    "page": "935-946",
+    "authors": [
+      "Petitet, Pierre",
+      "Attaallah, Bahaaeddin",
+      "Manohar, Sanjay G.",
+      "Husain, Masud"
+    ],
+    "abstract": ""
+  },
+  {
+    "doi": "10.1038/s41467-025-58228-0",
+    "title": "Ultrafast fMRI reveals serial queuing of information processing during multitasking in the human brain",
+    "journal": "Nature Communications",
+    "year": "2025",
+    "volume": "16",
+    "issue": "1",
+    "page": "",
+    "authors": [
+      "Yue, Qiuhai",
+      "Newton, Allen T.",
+      "Marois, René"
+    ],
+    "abstract": "<jats:title>Abstract</jats:title>\n          <jats:p>The human brain is heralded for its massive parallel processing capacity, yet influential cognitive models suggest that there is a central bottleneck of information processing distinct from perceptual and motor stages that limits our ability to carry out two cognitively demanding tasks at once, resulting in the serial queuing of task information processing. Here we used ultrafast (199 ms TR), high-field (7T) fMRI with multivariate analyses to distinguish brain activity between two arbitrary sensorimotor response selection tasks when the tasks were temporally overlapping. We observed serial processing of task-specific activity in the fronto-parietal multiple-demand (MD) network, while processing in earlier sensory stages unfolded largely in parallel. Moreover, the MD network combined with modality-specific motor areas to define the functional characteristic of the central bottleneck at the stage of response selection. These results provide direct neural evidence for serial queuing of information processing and pinpoint the neural substrates undergirding the central bottleneck.</jats:p>"
+  },
+  {
+    "doi": "10.1038/s41598-026-47696-z",
+    "title": "Enhancing the capabilities of large language models for API calls through knowledge graphs",
+    "journal": "Scientific Reports",
+    "year": "2026",
+    "volume": "16",
+    "issue": "1",
+    "page": "",
+    "authors": [
+      "Yang, Ye",
+      "Xiao, Xue",
+      "Yin, Ping",
+      "Xie, Taotao",
+      "Ye, Yang"
+    ],
+    "abstract": "<jats:title>Abstract</jats:title>\n                  <jats:p>API calls by large language model (LLM) represent a cutting-edge technique in data analysis. However, the potential of LLM to effectively utilize tools through API calls remains underexplored in knowledge-intensive sectors such as the meteorological industry. In this paper, we propose a system, named KG2data, that integrates knowledge graphs, LLM, React agents, and tool usage technologies to perform API calls for intelligent data acquisition and query handling in the meteorological domain. We test the accuracy of the system’s API calls using a virtual API. The baseline systems for comparison are chat2data (KG2data without knowledge) and RAG2data (KG2data with a vector database replacing the knowledge graph). Our experimental results demonstrate that the proposed system (1.43%, 0% and 88.57% in 3 evaluation metrics) outperforms RAG2data (16%, 10% and 72.14% in 3 evaluation metrics) and chat2data (7.14%, 8.57% and 71.43% in 3 evaluation metrics) in terms of failure rate of name recognition, failure rate of hallucination recognition and accuracy rate for API calls. Our system integrates knowledge graph, LLM, and ReAct-master agent technologies. Unlike current LLM used for API calls, our system overcomes the challenge of limited domain-specific knowledge of LLM, which often makes it difficult to address complex queries containing specialized terminology or lengthy questions. By utilizing knowledge graphs as long-term memory, our system significantly improves conten-retrieval coverage, handling of complex queries, industry-specific logical reasoning, deep semantic relationships among entities, and the integration of heterogeneous data. Additionally, it addresses the high computational costs associated with training or fine-tuning LLM, making it more adaptable to the dynamic nature of domain knowledge and APIs. In summary, the KG2data system offers a fresh perspective for intelligent knowledge-based question answering and data analysis in knowledge-intensive industries.</jats:p>"
+  },
+  {
+    "doi": "10.1038/s42256-022-00449-9",
+    "title": "Human autonomy in the age of artificial intelligence",
+    "journal": "Nature Machine Intelligence",
+    "year": "2022",
+    "volume": "4",
+    "issue": "2",
+    "page": "99-101",
+    "authors": [
+      "Prunkl, Carina"
+    ],
+    "abstract": ""
+  },
+  {
+    "doi": "10.1038/s41562-024-02077-2",
+    "title": "How human–AI feedback loops alter human perceptual, emotional and social judgements",
+    "journal": "Nature Human Behaviour",
+    "year": "2024",
+    "volume": "9",
+    "issue": "2",
+    "page": "345-359",
+    "authors": [
+      "Glickman, Moshe",
+      "Sharot, Tali"
+    ],
+    "abstract": "<jats:title>Abstract</jats:title>\n                  <jats:p>\n                    Artificial intelligence (AI) technologies are rapidly advancing, enhancing human capabilities across various fields spanning from finance to medicine. Despite their numerous advantages, AI systems can exhibit biased judgements in domains ranging from perception to emotion. Here, in a series of experiments (\n                    <jats:italic>n</jats:italic>\n                     = 1,401 participants), we reveal a feedback loop where human–AI interactions alter processes underlying human perceptual, emotional and social judgements, subsequently amplifying biases in humans. This amplification is significantly greater than that observed in interactions between humans, due to both the tendency of AI systems to amplify biases and the way humans perceive AI systems. Participants are often unaware of the extent of the AI’s influence, rendering them more susceptible to it. These findings uncover a mechanism wherein AI systems amplify biases, which are further internalized by humans, triggering a snowball effect where small errors in judgement escalate into much larger ones.\n                  </jats:p>"
+  },
+  {
+    "doi": "10.1038/s41598-026-55561-2",
+    "title": "Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection",
+    "journal": "Scientific Reports",
+    "year": "2026",
+    "volume": "16",
+    "issue": "1",
+    "page": "",
+    "authors": [
+      "Ahmadpanah, Seyed Hossein"
+    ],
+    "abstract": ""
+  },
+  {
+    "doi": "10.1038/s41467-021-27577-x",
+    "title": "A machine and human reader study on AI diagnosis model safety under attacks of adversarial images",
+    "journal": "Nature Communications",
+    "year": "2021",
+    "volume": "12",
+    "issue": "1",
+    "page": "",
+    "authors": [
+      "Zhou, Qianwei",
+      "Zuley, Margarita",
+      "Guo, Yuan",
+      "Yang, Lu",
+      "Nair, Bronwyn",
+      "Vargo, Adrienne",
+      "Ghannam, Suzanne",
+      "Arefan, Dooman",
+      "Wu, Shandong"
+    ],
+    "abstract": "<jats:title>Abstract</jats:title><jats:p>While active efforts are advancing medical artificial intelligence (AI) model development and clinical translation, safety issues of the AI models emerge, but little research has been done. We perform a study to investigate the behaviors of an AI diagnosis model under adversarial images generated by Generative Adversarial Network (GAN) models and to evaluate the effects on human experts when visually identifying potential adversarial images. Our GAN model makes intentional modifications to the diagnosis-sensitive contents of mammogram images in deep learning-based computer-aided diagnosis (CAD) of breast cancer. In our experiments the adversarial samples fool the AI-CAD model to output a wrong diagnosis on 69.1% of the cases that are initially correctly classified by the AI-CAD model. Five breast imaging radiologists visually identify 29%-71% of the adversarial samples. Our study suggests an imperative need for continuing research on medical AI model’s safety issues and for developing potential defensive solutions against adversarial attacks.</jats:p>"
+  },
+  {
+    "doi": "10.1038/s42256-026-01183-2",
+    "title": "Multi-agent AI systems need transparency",
+    "journal": "Nature Machine Intelligence",
+    "year": "2026",
+    "volume": "8",
+    "issue": "1",
+    "page": "1-1",
+    "authors": [],
+    "abstract": ""
+  },
+  {
+    "doi": "10.1038/s42256-019-0116-2",
+    "title": "Bringing robustness against adversarial attacks",
+    "journal": "Nature Machine Intelligence",
+    "year": "2019",
+    "volume": "1",
+    "issue": "11",
+    "page": "499-500",
+    "authors": [
+      "Pereira, Gean T.",
+      "de Carvalho, André C. P. L. F."
+    ],
+    "abstract": ""
+  }
+]

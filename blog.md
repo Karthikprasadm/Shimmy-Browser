@@ -8,7 +8,7 @@ This post is a technical overview for general users who want to understand what 
 
 Shimmy-Browser is not just a UI demo. It is a full system made of three cooperating pieces:
 
-- **Chromium (or BrowserOS build)**: runs the browser with remote debugging enabled.
+- **Chromium (custom Shimmy-Browser build)**: runs the browser with remote debugging enabled.
 - **Agent extension (WXT + React)**: the UI you use to chat and give tasks, delivered as a browser extension.
 - **Server (Bun)**: an HTTP server that runs the AI agent loop, exposes MCP tools, and talks to the browser over CDP.
 

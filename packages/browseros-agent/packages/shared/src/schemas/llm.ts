@@ -59,6 +59,27 @@ export const LLMProviderSchema = z.enum([
 
 export type LLMProvider = z.infer<typeof LLMProviderSchema>
 
+export const PROVIDER_DISPLAY_NAMES: Record<LLMProvider, string> = {
+  anthropic: 'Anthropic',
+  openai: 'OpenAI',
+  'openai-compatible': 'OpenAI-compatible',
+  google: 'Google',
+  openrouter: 'OpenRouter',
+  azure: 'Azure OpenAI',
+  ollama: 'Ollama',
+  lmstudio: 'LM Studio',
+  bedrock: 'AWS Bedrock',
+  browseros: 'Shimmy',
+  moonshot: 'Moonshot',
+  'chatgpt-pro': 'ChatGPT Pro',
+  'github-copilot': 'GitHub Copilot',
+  'qwen-code': 'Qwen Code',
+  minimax: 'MiniMax',
+  'acp-custom': 'Custom Agent',
+  'claude-code': 'Claude Code',
+  codex: 'Codex',
+}
+
 export const CONVERSATION_ID_PLACEHOLDER = '{{conversationId}}'
 // Unlike $, the final assertion rejects trailing newlines too.
 export const HEADER_NAME_PATTERN = /^[!#$%&'*+.^_`|~0-9A-Za-z-]+(?![\s\S])/

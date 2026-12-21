@@ -180,7 +180,7 @@ describe('generateEnvExample', () => {
     ['production', '.env.production.example'],
   ] as const)('matches committed %s example', (mode, file) => {
     expect(generateEnvExample(mode)).toBe(
-      readFileSync(join(ROOT_DIR, file), 'utf8'),
+      readFileSync(join(ROOT_DIR, file), 'utf8').replace(/\r\n/g, '\n'),
     )
   })
 })

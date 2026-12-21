@@ -34,7 +34,7 @@ export const ProductHuntBannerCard: FC<{
         We&apos;re live on Product Hunt 🎉
       </p>
       <p className="text-muted-foreground text-xs">
-        BrowserOS neo just launched. Take a look and share your feedback.
+        Shimmy Browser is active. Take a look and share your feedback.
       </p>
     </div>
     <Button

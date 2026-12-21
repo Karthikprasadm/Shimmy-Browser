@@ -144,7 +144,7 @@ function CreateForm({ onClose }: { onClose: () => void }) {
         <DialogHeader>
           <DialogTitle>New task</DialogTitle>
           <DialogDescription>
-            A task is a skill BrowserOS neo links into your agents and you
+            A task is a skill Shimmy links into your agents and you
             re-run by name.
           </DialogDescription>
         </DialogHeader>

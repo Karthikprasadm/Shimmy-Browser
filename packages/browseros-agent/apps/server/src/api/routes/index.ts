@@ -89,6 +89,10 @@ export function createApiRoutes(deps: CreateApiRoutesDeps): Hono<Env> {
     new Hono<Env>()
       .use('/*', cors(defaultCorsConfig))
       .use('/*', requireTrustedOrigin())
+      .use('/shutdown', requireTrustedAppOrigin())
+      .use('/shutdown/*', requireTrustedAppOrigin())
+      .use('/system/shutdown', requireTrustedAppOrigin())
+      .use('/system/shutdown/*', requireTrustedAppOrigin())
       .route('/system/health', createHealthRoute({ browser }))
       .route('/system/diagnostics', createDiagnosticsRoute(version))
       .route(

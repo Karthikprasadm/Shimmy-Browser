@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nature Citation Browser</title>
+  <style>
+    :root {
+      --ink: #1f1f1f;
+      --muted: #5f6368;
+      --paper: #f8f9fa;
+      --panel: #ffffff;
+      --line: #dadce0;
+      --accent: #1a73e8;
+      --accent-2: #d93025;
+      --soft: #e8f0fe;
+      --soft-2: #f1f3f4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.45;
+    }
+    header {
+      padding: 26px clamp(16px, 4vw, 40px) 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3vw, 42px);
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+    .subhead {
+      max-width: 980px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: start;
+      padding: 16px clamp(16px, 4vw, 40px);
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 8;
+    }
+    .toolbar a, .toolbar button, .toolbar input, .toolbar select {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 20px;
+      padding: 10px 14px;
+      font: 500 14px Arial, Helvetica, sans-serif;
+      text-decoration: none;
+    }
+    .toolbar button, .toolbar a {
+      cursor: pointer;
+    }
+    .toolbar button.primary, .toolbar a.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .filters {
+      display: grid;
+      gap: 10px;
+    }
+    .filter-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-input {
+      width: 100%;
+    }
+    .summary-strip {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 9px 12px;
+      background: var(--soft-2);
+      font-size: 13px;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 320px;
+      gap: 18px;
+      padding: 22px clamp(16px, 4vw, 40px) 48px;
+    }
+    main {
+      display: grid;
+      gap: 14px;
+      align-content: start;
+    }
+    aside {
+      position: sticky;
+      top: 124px;
+      align-self: start;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(60, 64, 67, 0.12);
+    }
+    .segment-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 4px rgba(60, 64, 67, 0.12);
+    }
+    .segment-head {
+      display: flex;
+      gap: 12px;
+      align-items: start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .segment-id {
+      background: var(--soft);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .query {
+      color: var(--muted);
+      font-size: 12px;
+      max-width: 780px;
+    }
+    .segment-text {
+      margin: 0 0 14px;
+      font-size: 18px;
+    }
+    .insert-row {
+      display: grid;
+      gap: 6px;
+      margin: 12px 0 16px;
+      padding: 12px;
+      background: var(--soft);
+      border-radius: 10px;
+    }
+    .insert-row span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    code {
+      white-space: normal;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+    }
+    .references-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .reference {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      background: #fff;
+    }
+    .ref-topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .marker {
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .grade {
+      color: var(--accent-2);
+      font-weight: 800;
+    }
+    .ref-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 19px;
+      line-height: 1.35;
+      font-weight: 500;
+    }
+    .meta, .authors, .empty {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .reference a {
+      color: var(--accent);
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .abstract {
+      margin: 8px 0 0;
+      color: #3c4043;
+      font-size: 14px;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      background: rgba(20, 33, 31, 0.42);
+      backdrop-filter: blur(3px);
+      z-index: 20;
+    }
+    .modal-overlay.is-hidden {
+      display: none;
+    }
+    .modal-panel {
+      border: 1px solid var(--ink);
+      border-radius: 8px;
+      width: min(680px, calc(100vw - 28px));
+      box-shadow: 0 16px 40px rgba(60, 64, 67, 0.28);
+      background: var(--panel);
+      color: var(--ink);
+    }
+    .modal-inner {
+      padding: 24px;
+    }
+    .modal-inner h2 {
+      margin: 0 0 10px;
+      font-size: 28px;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 18px 0;
+    }
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px;
+      background: var(--soft-2);
+    }
+    .stat b {
+      display: block;
+      font-size: 30px;
+      line-height: 1;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .modal-actions a, .modal-actions button {
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fffdf8;
+      border-radius: 20px;
+      padding: 10px 12px;
+      font: 700 14px Arial, Helvetica, sans-serif;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .modal-actions button {
+      background: var(--panel);
+      color: var(--accent);
+    }
+    .selection-title {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .selection-meta {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .selection-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+      max-height: 48vh;
+      overflow: auto;
+    }
+    .selection-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px;
+      background: var(--soft-2);
+    }
+    .selection-item h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .selection-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .empty-state {
+      color: var(--muted);
+      font-size: 14px;
+      padding: 12px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: var(--soft-2);
+    }
+    @media (max-width: 680px) {
+      .stats { grid-template-columns: 1fr; }
+      .segment-head { align-items: flex-start; }
+    }
+    @media (max-width: 1040px) {
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+      .summary-strip {
+        justify-content: flex-start;
+      }
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      aside {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Nature Citation Browser</h1>
+    <p class="subhead">Scholar-style browsing for strict Nature/CNS-family candidates. Filter by year, compare related hits, choose the references you actually want, then download them as RIS, ENW, or Zotero RDF.</p>
+  </header>
+  <nav class="toolbar">
+    <div class="filters">
+      <input id="queryFilter" class="search-input" type="text" placeholder="Filter by title, journal, DOI, author, or segment text">
+      <div class="filter-group">
+        <label for="yearFrom">From year</label>
+        <input id="yearFrom" type="number" min="1900" max="2100" placeholder="2019">
+        <label for="yearTo">To year</label>
+        <input id="yearTo" type="number" min="1900" max="2100" placeholder="2026">
+        <button id="applyFilters" type="button">Apply filters</button>
+        <button id="clearFilters" type="button">Clear</button>
+      </div>
+      <div class="filter-group">
+        <label class="check-row"><input id="selectedOnly" type="checkbox"> Show selected only</label>
+      </div>
+    </div>
+    <div class="summary-strip">
+      <span class="pill"><strong id="visibleCount">0</strong> visible</span>
+      <span class="pill"><strong id="selectedCount">0</strong> selected</span>
+      <span class="pill"><strong>6</strong> segments</span>
+    </div>
+    <div class="summary-strip">
+      <button id="openSummary" type="button">Guide</button>
+      <label for="downloadFormat">Format</label>
+      <select id="downloadFormat">
+        <option value="ris">RIS</option>
+        <option value="enw">ENW</option>
+        <option value="zotero-rdf">Zotero RDF</option>
+      </select>
+      <a class="primary" id="downloadSelected" href="references.ris" download="references.ris">Download selected / all</a>
+    </div>
+  </nav>
+  <div class="layout">
+    <main id="results">
+      
+            <section class="segment-card" id="S001">
+              <div class="segment-head">
+                <span class="segment-id">S001 · Sentence 1</span>
+                <span class="query">Query: The exponential growth of web information and multi-tab workflows renders manual navigation cross-tab synthesis and repetitive multi-step execution cognitively demanding and fragmented for human users</span>
+              </div>
+              <p class="segment-text">The exponential growth of web information and multi-tab workflows renders manual navigation, cross-tab synthesis, and repetitive multi-step execution cognitively demanding and fragmented for human users.</p>
+              <div class="insert-row">
+                <span>Suggested insert</span>
+                <code>(Cai et al., 2021)</code>
+              </div>
+              <div class="references-grid">
+                
+                    <article
+                      class="reference"
+                      data-key="10.1038/s41534-021-00404-3"
+                      data-title="Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications"
+                      data-journal="npj Quantum Information"
+                      data-doi="10.1038/s41534-021-00404-3"
+                      data-year="2021"
+                      data-authors="Cai, Zhenyu"
+                      data-segment="The exponential growth of web information and multi-tab workflows renders manual navigation, cross-tab synthesis, and repetitive multi-step execution cognitively demanding and fragmented for human users."
+                      data-record="{&quot;title&quot;: &quot;Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications&quot;, &quot;journal&quot;: &quot;npj Quantum Information&quot;, &quot;family&quot;: &quot;Nature Portfolio&quot;, &quot;year&quot;: &quot;2021&quot;, &quot;doi&quot;: &quot;10.1038/s41534-021-00404-3&quot;, &quot;pmid&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://doi.org/10.1038/s41534-021-00404-3&quot;, &quot;doi_url&quot;: &quot;https://doi.org/10.1038/s41534-021-00404-3&quot;, &quot;volume&quot;: &quot;7&quot;, &quot;issue&quot;: &quot;1&quot;, &quot;start_page&quot;: &quot;80&quot;, &quot;end_page&quot;: &quot;&quot;, &quot;issn&quot;: &quot;2056-6387&quot;, &quot;authors&quot;: [&quot;Cai, Zhenyu&quot;], &quot;abstract&quot;: &quot;Abstract Noise in quantum hardware remains the biggest roadblock for the implementation of quantum computers. To fight the noise in the practical application of near-term quantum computers, instead of relying on quantum error correction which requires large qubit overhead, we turn to quantum error mitigation, in which we make use of extra measurements. Error extrapolation is an error mitigation technique that has been successfully implemented experimentally. Numerical simulation and heuristic arguments have indicated that exponential curves are effective for extrapolation in the large circuit limit with an expected circuit error count around unity. In this Article, we extend this to multi-exponential error extrapolation and provide more rigorous proof for its effectiveness under Pauli noise. This is further validated via our numerical simulations, showing orders of magnitude improvements in the estimation accuracy over single-exponential extrapolation. Moreover, we develop methods to combine error extrapolation with two other error mitigation techniques: quasi-probability and symmetry verification, through exploiting features of these individual techniques. As shown in our simulation, our combined method can achieve low estimation bias with a sampling cost multiple times smaller than quasi-probability while without needing to be able to adjust the hardware error rate as required in canonical error extrapolation.&quot;, &quot;type&quot;: &quot;journal-article&quot;, &quot;score&quot;: 19.073298, &quot;source_query&quot;: &quot;exponential growth web information multi-tab workflows renders manual&quot;, &quot;source_catalog&quot;: &quot;Crossref&quot;, &quot;author_metadata_status&quot;: &quot;complete&quot;, &quot;author_warnings&quot;: [], &quot;citation_marker&quot;: &quot;(Cai et al., 2021)&quot;, &quot;support_grade&quot;: &quot;metadata-only candidate&quot;, &quot;screening_note&quot;: &quot;Inspect abstract/publisher page before citing this paper as support.&quot;, &quot;enw_record&quot;: &quot;%0 Journal Article\n%T Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications\n%A Cai, Zhenyu\n%J npj Quantum Information\n%V 7\n%N 1\n%P 80\n%D 2021\n%@ 2056-6387\n%R 10.1038/s41534-021-00404-3\n%U https://doi.org/10.1038/s41534-021-00404-3&quot;, &quot;ris_record&quot;: &quot;TY  - JOUR\nTI  - Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications\nAU  - Cai, Zhenyu\nT2  - npj Quantum Information\nJO  - npj Quantum Information\nPY  - 2021\nY1  - 2021/05/25\nVL  - 7\nIS  - 1\nSP  - 80\nDO  - 10.1038/s41534-021-00404-3\nUR  - https://doi.org/10.1038/s41534-021-00404-3\nSN  - 2056-6387\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -&quot;, &quot;journal_resource&quot;: &quot;urn:issn:2056-6387:vol:7:issue:1&quot;, &quot;zotero_rdf_article&quot;: &quot;    &lt;bib:Article rdf:about=\&quot;https://doi.org/10.1038/s41534-021-00404-3\&quot;&gt;\n        &lt;z:itemType&gt;journalArticle&lt;/z:itemType&gt;\n        &lt;dcterms:isPartOf rdf:resource=\&quot;urn:issn:2056-6387:vol:7:issue:1\&quot;/&gt;\n        &lt;bib:authors&gt;\n            &lt;rdf:Seq&gt;\n                &lt;rdf:li&gt;\n                    &lt;foaf:Person&gt;\n                        &lt;foaf:surname&gt;Cai&lt;/foaf:surname&gt;\n                        &lt;foaf:givenName&gt;Zhenyu&lt;/foaf:givenName&gt;\n                    &lt;/foaf:Person&gt;\n                &lt;/rdf:li&gt;\n            &lt;/rdf:Seq&gt;\n        &lt;/bib:authors&gt;\n        &lt;dc:title&gt;Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications&lt;/dc:title&gt;\n        &lt;dc:date&gt;2021-05-25&lt;/dc:date&gt;\n        &lt;z:libraryCatalog&gt;Crossref&lt;/z:libraryCatalog&gt;\n        &lt;dc:identifier&gt;\n            &lt;dcterms:URI&gt;\n                &lt;rdf:value&gt;https://doi.org/10.1038/s41534-021-00404-3&lt;/rdf:value&gt;\n            &lt;/dcterms:URI&gt;\n        &lt;/dc:identifier&gt;\n        &lt;dc:identifier&gt;DOI 10.1038/s41534-021-00404-3&lt;/dc:identifier&gt;\n        &lt;bib:pages&gt;80&lt;/bib:pages&gt;\n        &lt;z:citationKey&gt;caiMultiExponentialError2021&lt;/z:citationKey&gt;\n    &lt;/bib:Article&gt;&quot;, &quot;zotero_rdf_journal&quot;: &quot;    &lt;bib:Journal rdf:about=\&quot;urn:issn:2056-6387:vol:7:issue:1\&quot;&gt;\n        &lt;prism:volume&gt;7&lt;/prism:volume&gt;\n        &lt;dc:title&gt;npj Quantum Information&lt;/dc:title&gt;\n        &lt;prism:number&gt;1&lt;/prism:number&gt;\n        &lt;dc:identifier&gt;ISSN 2056-6387&lt;/dc:identifier&gt;\n    &lt;/bib:Journal&gt;&quot;}"
+                    >
+                      <div class="ref-controls">
+                        <label class="check-row"><input type="checkbox"> Select</label>
+                        <span class="marker">(Cai et al., 2021)</span>
+                      </div>
+                      <div class="ref-topline">
+                        <span class="grade">metadata-only</span>
+                        <span>1 / 1</span>
+                      </div>
+                      <h3>Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications</h3>
+                      <p class="meta">npj Quantum Information · Nature Portfolio · 2021</p>
+                      <p class="authors">Cai, Zhenyu</p>
+                      <p class="abstract">Abstract Noise in quantum hardware remains the biggest roadblock for the implementation of quantum computers. To fight the noise in the practical application of near-term quantum computers, instead of relying on quantum error correction which requires large qubit overhead, we turn to quantum error mitigation, in which we make use of extra measurements. Error extrapolation is an...</p>
+                      <a href="https://doi.org/10.1038/s41534-021-00404-3" target="_blank" rel="noreferrer">https://doi.org/10.1038/s41534-021-00404-3</a>
+                    </article>
+                    
+              </div>
+            </section>
+            
+            <section class="segment-card" id="S002">
+              <div class="segment-head">
+                <span class="segment-id">S002 · Sentence 2</span>
+                <span class="query">Query: Augmenting large language models with dynamic tool execution web search and digital API integration enables autonomous agents to overcome the limitations of static parametric knowledge</span>
+              </div>
+              <p class="segment-text">Augmenting large language models with dynamic tool execution, web search, and digital API integration enables autonomous agents to overcome the limitations of static parametric knowledge.</p>
+              <div class="insert-row">
+                <span>Suggested insert</span>
+                <code>(Yang et al., 2026)</code>
+              </div>
+              <div class="references-grid">
+                
+                    <article
+                      class="reference"
+                      data-key="10.1038/s41598-026-47696-z"
+                      data-title="Enhancing the capabilities of large language models for API calls through knowledge graphs"
+                      data-journal="Scientific Reports"
+                      data-doi="10.1038/s41598-026-47696-z"
+                      data-year="2026"
+                      data-authors="Yang, Ye; Xiao, Xue; Yin, Ping; Xie, Taotao; Ye, Yang"
+                      data-segment="Augmenting large language models with dynamic tool execution, web search, and digital API integration enables autonomous agents to overcome the limitations of static parametric knowledge."
+                      data-record="{&quot;title&quot;: &quot;Enhancing the capabilities of large language models for API calls through knowledge graphs&quot;, &quot;journal&quot;: &quot;Scientific Reports&quot;, &quot;family&quot;: &quot;Nature Portfolio&quot;, &quot;year&quot;: &quot;2026&quot;, &quot;doi&quot;: &quot;10.1038/s41598-026-47696-z&quot;, &quot;pmid&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://doi.org/10.1038/s41598-026-47696-z&quot;, &quot;doi_url&quot;: &quot;https://doi.org/10.1038/s41598-026-47696-z&quot;, &quot;volume&quot;: &quot;16&quot;, &quot;issue&quot;: &quot;1&quot;, &quot;start_page&quot;: &quot;16938&quot;, &quot;end_page&quot;: &quot;&quot;, &quot;issn&quot;: &quot;2045-2322&quot;, &quot;authors&quot;: [&quot;Yang, Ye&quot;, &quot;Xiao, Xue&quot;, &quot;Yin, Ping&quot;, &quot;Xie, Taotao&quot;, &quot;Ye, Yang&quot;], &quot;abstract&quot;: &quot;Abstract API calls by large language model (LLM) represent a cutting-edge technique in data analysis. However, the potential of LLM to effectively utilize tools through API calls remains underexplored in knowledge-intensive sectors such as the meteorological industry. In this paper, we propose a system, named KG2data, that integrates knowledge graphs, LLM, React agents, and tool usage technologies to perform API calls for intelligent data acquisition and query handling in the meteorological domain. We test the accuracy of the system’s API calls using a virtual API. The baseline systems for comparison are chat2data (KG2data without knowledge) and RAG2data (KG2data with a vector database replacing the knowledge graph). Our experimental results demonstrate that the proposed system (1.43%, 0% and 88.57% in 3 evaluation metrics) outperforms RAG2data (16%, 10% and 72.14% in 3 evaluation metrics) and chat2data (7.14%, 8.57% and 71.43% in 3 evaluation metrics) in terms of failure rate of name recognition, failure rate of hallucination recognition and accuracy rate for API calls. Our system integrates knowledge graph, LLM, and ReAct-master agent technologies. Unlike current LLM used for API calls, our system overcomes the challenge of limited domain-specific knowledge of LLM, which often makes it difficult to address complex queries containing specialized terminology or lengthy questions. By utilizing knowledge graphs as long-term memory, our system significantly improves conten-retrieval coverage, handling of complex queries, industry-specific logical reasoning, deep semantic relationships among entities, and the integration of heterogeneous data. Additionally, it addresses the high computational costs associated with training or fine-tuning LLM, making it more adaptable to the dynamic nature of domain knowledge and APIs. In summary, the KG2data system offers a fresh perspective for intelligent knowledge-based question answering and data analysis in knowledge-intensive industries.&quot;, &quot;type&quot;: &quot;journal-article&quot;, &quot;score&quot;: 29.52229, &quot;source_query&quot;: &quot;Augmenting large language models with dynamic tool execution web search and digital API integration enables autonomous agents to overcome the limitations of static parametric knowledge&quot;, &quot;source_catalog&quot;: &quot;Crossref&quot;, &quot;author_metadata_status&quot;: &quot;complete&quot;, &quot;author_warnings&quot;: [], &quot;citation_marker&quot;: &quot;(Yang et al., 2026)&quot;, &quot;support_grade&quot;: &quot;metadata-only candidate&quot;, &quot;screening_note&quot;: &quot;Inspect abstract/publisher page before citing this paper as support.&quot;, &quot;enw_record&quot;: &quot;%0 Journal Article\n%T Enhancing the capabilities of large language models for API calls through knowledge graphs\n%A Yang, Ye\n%A Xiao, Xue\n%A Yin, Ping\n%A Xie, Taotao\n%A Ye, Yang\n%J Scientific Reports\n%V 16\n%N 1\n%P 16938\n%D 2026\n%@ 2045-2322\n%R 10.1038/s41598-026-47696-z\n%U https://doi.org/10.1038/s41598-026-47696-z&quot;, &quot;ris_record&quot;: &quot;TY  - JOUR\nTI  - Enhancing the capabilities of large language models for API calls through knowledge graphs\nAU  - Yang, Ye\nAU  - Xiao, Xue\nAU  - Yin, Ping\nAU  - Xie, Taotao\nAU  - Ye, Yang\nT2  - Scientific Reports\nJO  - Scientific Reports\nPY  - 2026\nY1  - 2026/04/10\nVL  - 16\nIS  - 1\nSP  - 16938\nDO  - 10.1038/s41598-026-47696-z\nUR  - https://doi.org/10.1038/s41598-026-47696-z\nSN  - 2045-2322\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -&quot;, &quot;journal_resource&quot;: &quot;urn:issn:2045-2322:vol:16:issue:1&quot;, &quot;zotero_rdf_article&quot;: &quot;    &lt;bib:Article rdf:about=\&quot;https://doi.org/10.1038/s41598-026-47696-z\&quot;&gt;\n        &lt;z:itemType&gt;journalArticle&lt;/z:itemType&gt;\n        &lt;dcterms:isPartOf rdf:resource=\&quot;urn:issn:2045-2322:vol:16:issue:1\&quot;/&gt;\n        &lt;bib:authors&gt;\n            &lt;rdf:Seq&gt;\n                &lt;rdf:li&gt;\n                    &lt;foaf:Person&gt;\n                        &lt;foaf:surname&gt;Yang&lt;/foaf:surname&gt;\n                        &lt;foaf:givenName&gt;Ye&lt;/foaf:givenName&gt;\n                    &lt;/foaf:Person&gt;\n                &lt;/rdf:li&gt;\n                &lt;rdf:li&gt;\n                    &lt;foaf:Person&gt;\n                        &lt;foaf:surname&gt;Xiao&lt;/foaf:surname&gt;\n                        &lt;foaf:givenName&gt;Xue&lt;/foaf:givenName&gt;\n                    &lt;/foaf:Person&gt;\n                &lt;/rdf:li&gt;\n                &lt;rdf:li&gt;\n                    &lt;foaf:Person&gt;\n                        &lt;foaf:surname&gt;Yin&lt;/foaf:surname&gt;\n                        &lt;foaf:givenName&gt;Ping&lt;/foaf:givenName&gt;\n                    &lt;/foaf:Person&gt;\n                &lt;/rdf:li&gt;\n                &lt;rdf:li&gt;\n                    &lt;foaf:Person&gt;\n                        &lt;foaf:surname&gt;Xie&lt;/foaf:surname&gt;\n                        &lt;foaf:givenName&gt;Taotao&lt;/foaf:givenName&gt;\n                    &lt;/foaf:Person&gt;\n                &lt;/rdf:li&gt;\n                &lt;rdf:li&gt;\n                    &lt;foaf:Person&gt;\n                        &lt;foaf:surname&gt;Ye&lt;/foaf:surname&gt;\n                        &lt;foaf:givenName&gt;Yang&lt;/foaf:givenName&gt;\n                    &lt;/foaf:Person&gt;\n                &lt;/rdf:li&gt;\n            &lt;/rdf:Seq&gt;\n        &lt;/bib:authors&gt;\n        &lt;dc:title&gt;Enhancing the capabilities of large language models for API calls through knowledge graphs&lt;/dc:title&gt;\n        &lt;dc:date&gt;2026-04-10&lt;/dc:date&gt;\n        &lt;z:libraryCatalog&gt;Crossref&lt;/z:libraryCatalog&gt;\n        &lt;dc:identifier&gt;\n            &lt;dcterms:URI&gt;\n                &lt;rdf:value&gt;https://doi.org/10.1038/s41598-026-47696-z&lt;/rdf:value&gt;\n            &lt;/dcterms:URI&gt;\n        &lt;/dc:identifier&gt;\n        &lt;dc:identifier&gt;DOI 10.1038/s41598-026-47696-z&lt;/dc:identifier&gt;\n        &lt;bib:pages&gt;16938&lt;/bib:pages&gt;\n        &lt;z:citationKey&gt;yangEnhancingTheCapabilities2026&lt;/z:citationKey&gt;\n    &lt;/bib:Article&gt;&quot;, &quot;zotero_rdf_journal&quot;: &quot;    &lt;bib:Journal rdf:about=\&quot;urn:issn:2045-2322:vol:16:issue:1\&quot;&gt;\n        &lt;prism:volume&gt;16&lt;/prism:volume&gt;\n        &lt;dc:title&gt;Scientific Reports&lt;/dc:title&gt;\n        &lt;prism:number&gt;1&lt;/prism:number&gt;\n        &lt;dc:identifier&gt;ISSN 2045-2322&lt;/dc:identifier&gt;\n    &lt;/bib:Journal&gt;&quot;}"
+                    >
+                      <div class="ref-controls">
+                        <label class="check-row"><input type="checkbox"> Select</label>
+                        <span class="marker">(Yang et al., 2026)</span>
+                      </div>
+                      <div class="ref-topline">
+                        <span class="grade">metadata-only</span>
+                        <span>1 / 1</span>
+                      </div>
+                      <h3>Enhancing the capabilities of large language models for API calls through knowledge graphs</h3>
+                      <p class="meta">Scientific Reports · Nature Portfolio · 2026</p>
+                      <p class="authors">Yang, Ye; Xiao, Xue; Yin, Ping; Xie, Taotao; Ye, Yang</p>
+                      <p class="abstract">Abstract API calls by large language model (LLM) represent a cutting-edge technique in data analysis. However, the potential of LLM to effectively utilize tools through API calls remains underexplored in knowledge-intensive sectors such as the meteorological industry. In this paper, we propose a system, named KG2data, that integrates knowledge graphs, LLM, React agents, and too...</p>
+                      <a href="https://doi.org/10.1038/s41598-026-47696-z" target="_blank" rel="noreferrer">https://doi.org/10.1038/s41598-026-47696-z</a>
+                    </article>
+                    
+              </div>
+            </section>
+            
+            <section class="segment-card" id="S003">
+              <div class="segment-head">
+                <span class="segment-id">S003 · Sentence 3</span>
+                <span class="query">Query: Human-in-the-loop oversight and tiered intervention mechanisms in autonomous systems balance human agency with autonomous efficiency mitigating supervisory cognitive fatigue</span>
+              </div>
+              <p class="segment-text">Human-in-the-loop oversight and tiered intervention mechanisms in autonomous systems balance human agency with autonomous efficiency, mitigating supervisory cognitive fatigue.</p>
+              <div class="insert-row">
+                <span>Suggested insert</span>
+                <code>No candidate</code>
+              </div>
+              <div class="references-grid">
+                <p class="empty">No in-scope candidate was found for this segment.</p>
+              </div>
+            </section>
+            
+            <section class="segment-card" id="S004">
+              <div class="segment-head">
+                <span class="segment-id">S004 · Sentence 4</span>
+                <span class="query">Query: Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy</span>
+              </div>
+              <p class="segment-text">Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy.</p>
+              <div class="insert-row">
+                <span>Suggested insert</span>
+                <code>(Ahmadpanah et al., 2026) (Unknown author et al., 2024)</code>
+              </div>
+              <div class="references-grid">
+                
+                    <article
+                      class="reference"
+                      data-key="10.1038/s41598-026-55561-2"
+                      data-title="Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection"
+                      data-journal="Scientific Reports"
+                      data-doi="10.1038/s41598-026-55561-2"
+                      data-year="2026"
+                      data-authors="Ahmadpanah, Seyed Hossein"
+                      data-segment="Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy."
+                      data-record="{&quot;title&quot;: &quot;Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection&quot;, &quot;journal&quot;: &quot;Scientific Reports&quot;, &quot;family&quot;: &quot;Nature Portfolio&quot;, &quot;year&quot;: &quot;2026&quot;, &quot;doi&quot;: &quot;10.1038/s41598-026-55561-2&quot;, &quot;pmid&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://doi.org/10.1038/s41598-026-55561-2&quot;, &quot;doi_url&quot;: &quot;https://doi.org/10.1038/s41598-026-55561-2&quot;, &quot;volume&quot;: &quot;16&quot;, &quot;issue&quot;: &quot;1&quot;, &quot;start_page&quot;: &quot;24588&quot;, &quot;end_page&quot;: &quot;&quot;, &quot;issn&quot;: &quot;2045-2322&quot;, &quot;authors&quot;: [&quot;Ahmadpanah, Seyed Hossein&quot;], &quot;abstract&quot;: &quot;&quot;, &quot;type&quot;: &quot;journal-article&quot;, &quot;score&quot;: 27.468094, &quot;source_query&quot;: &quot;Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy&quot;, &quot;source_catalog&quot;: &quot;Crossref&quot;, &quot;author_metadata_status&quot;: &quot;complete&quot;, &quot;author_warnings&quot;: [], &quot;citation_marker&quot;: &quot;(Ahmadpanah et al., 2026)&quot;, &quot;support_grade&quot;: &quot;metadata-only candidate&quot;, &quot;screening_note&quot;: &quot;Inspect abstract/publisher page before citing this paper as support.&quot;, &quot;enw_record&quot;: &quot;%0 Journal Article\n%T Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection\n%A Ahmadpanah, Seyed Hossein\n%J Scientific Reports\n%V 16\n%N 1\n%P 24588\n%D 2026\n%@ 2045-2322\n%R 10.1038/s41598-026-55561-2\n%U https://doi.org/10.1038/s41598-026-55561-2&quot;, &quot;ris_record&quot;: &quot;TY  - JOUR\nTI  - Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection\nAU  - Ahmadpanah, Seyed Hossein\nT2  - Scientific Reports\nJO  - Scientific Reports\nPY  - 2026\nY1  - 2026/05/29\nVL  - 16\nIS  - 1\nSP  - 24588\nDO  - 10.1038/s41598-026-55561-2\nUR  - https://doi.org/10.1038/s41598-026-55561-2\nSN  - 2045-2322\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -&quot;, &quot;journal_resource&quot;: &quot;urn:issn:2045-2322:vol:16:issue:1&quot;, &quot;zotero_rdf_article&quot;: &quot;    &lt;bib:Article rdf:about=\&quot;https://doi.org/10.1038/s41598-026-55561-2\&quot;&gt;\n        &lt;z:itemType&gt;journalArticle&lt;/z:itemType&gt;\n        &lt;dcterms:isPartOf rdf:resource=\&quot;urn:issn:2045-2322:vol:16:issue:1\&quot;/&gt;\n        &lt;bib:authors&gt;\n            &lt;rdf:Seq&gt;\n                &lt;rdf:li&gt;\n                    &lt;foaf:Person&gt;\n                        &lt;foaf:surname&gt;Ahmadpanah&lt;/foaf:surname&gt;\n                        &lt;foaf:givenName&gt;Seyed Hossein&lt;/foaf:givenName&gt;\n                    &lt;/foaf:Person&gt;\n                &lt;/rdf:li&gt;\n            &lt;/rdf:Seq&gt;\n        &lt;/bib:authors&gt;\n        &lt;dc:title&gt;Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection&lt;/dc:title&gt;\n        &lt;dc:date&gt;2026-05-29&lt;/dc:date&gt;\n        &lt;z:libraryCatalog&gt;Crossref&lt;/z:libraryCatalog&gt;\n        &lt;dc:identifier&gt;\n            &lt;dcterms:URI&gt;\n                &lt;rdf:value&gt;https://doi.org/10.1038/s41598-026-55561-2&lt;/rdf:value&gt;\n            &lt;/dcterms:URI&gt;\n        &lt;/dc:identifier&gt;\n        &lt;dc:identifier&gt;DOI 10.1038/s41598-026-55561-2&lt;/dc:identifier&gt;\n        &lt;bib:pages&gt;24588&lt;/bib:pages&gt;\n        &lt;z:citationKey&gt;ahmadpanahDistillingStructuralReasoning2026&lt;/z:citationKey&gt;\n    &lt;/bib:Article&gt;&quot;, &quot;zotero_rdf_journal&quot;: &quot;    &lt;bib:Journal rdf:about=\&quot;urn:issn:2045-2322:vol:16:issue:1\&quot;&gt;\n        &lt;prism:volume&gt;16&lt;/prism:volume&gt;\n        &lt;dc:title&gt;Scientific Reports&lt;/dc:title&gt;\n        &lt;prism:number&gt;1&lt;/prism:number&gt;\n        &lt;dc:identifier&gt;ISSN 2045-2322&lt;/dc:identifier&gt;\n    &lt;/bib:Journal&gt;&quot;}"
+                    >
+                      <div class="ref-controls">
+                        <label class="check-row"><input type="checkbox"> Select</label>
+                        <span class="marker">(Ahmadpanah et al., 2026)</span>
+                      </div>
+                      <div class="ref-topline">
+                        <span class="grade">metadata-only</span>
+                        <span>1 / 2</span>
+                      </div>
+                      <h3>Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection</h3>
+                      <p class="meta">Scientific Reports · Nature Portfolio · 2026</p>
+                      <p class="authors">Ahmadpanah, Seyed Hossein</p>
+                      <p class="abstract">No abstract snippet available from Crossref metadata.</p>
+                      <a href="https://doi.org/10.1038/s41598-026-55561-2" target="_blank" rel="noreferrer">https://doi.org/10.1038/s41598-026-55561-2</a>
+                    </article>
+                    
+                    <article
+                      class="reference"
+                      data-key="10.1038/s41587-023-01828-2"
+                      data-title="Combining reference genomes into a pangenome graph improves accuracy and reduces bias"
+                      data-journal="Nature Biotechnology"
+                      data-doi="10.1038/s41587-023-01828-2"
+                      data-year="2024"
+                      data-authors=""
+                      data-segment="Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy."
+                      data-record="{&quot;title&quot;: &quot;Combining reference genomes into a pangenome graph improves accuracy and reduces bias&quot;, &quot;journal&quot;: &quot;Nature Biotechnology&quot;, &quot;family&quot;: &quot;Nature Portfolio&quot;, &quot;year&quot;: &quot;2024&quot;, &quot;doi&quot;: &quot;10.1038/s41587-023-01828-2&quot;, &quot;pmid&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://doi.org/10.1038/s41587-023-01828-2&quot;, &quot;doi_url&quot;: &quot;https://doi.org/10.1038/s41587-023-01828-2&quot;, &quot;volume&quot;: &quot;42&quot;, &quot;issue&quot;: &quot;4&quot;, &quot;start_page&quot;: &quot;580&quot;, &quot;end_page&quot;: &quot;581&quot;, &quot;issn&quot;: &quot;1087-0156&quot;, &quot;authors&quot;: [], &quot;abstract&quot;: &quot;&quot;, &quot;type&quot;: &quot;journal-article&quot;, &quot;score&quot;: 23.018538, &quot;source_query&quot;: &quot;Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy&quot;, &quot;source_catalog&quot;: &quot;Crossref&quot;, &quot;author_metadata_status&quot;: &quot;incomplete&quot;, &quot;author_warnings&quot;: [&quot;No structured author list was supplied by the metadata source.&quot;], &quot;citation_marker&quot;: &quot;(Unknown author et al., 2024)&quot;, &quot;support_grade&quot;: &quot;metadata-only candidate&quot;, &quot;screening_note&quot;: &quot;Inspect abstract/publisher page before citing this paper as support.&quot;, &quot;enw_record&quot;: &quot;%0 Journal Article\n%T Combining reference genomes into a pangenome graph improves accuracy and reduces bias\n%J Nature Biotechnology\n%V 42\n%N 4\n%P 580-581\n%D 2024\n%@ 1087-0156\n%R 10.1038/s41587-023-01828-2\n%U https://doi.org/10.1038/s41587-023-01828-2&quot;, &quot;ris_record&quot;: &quot;TY  - JOUR\nTI  - Combining reference genomes into a pangenome graph improves accuracy and reduces bias\nT2  - Nature Biotechnology\nJO  - Nature Biotechnology\nPY  - 2024\nY1  - 2024/04/01\nVL  - 42\nIS  - 4\nSP  - 580\nEP  - 581\nDO  - 10.1038/s41587-023-01828-2\nUR  - https://doi.org/10.1038/s41587-023-01828-2\nSN  - 1087-0156\nN1  - Author metadata warning: No structured author list was supplied by the metadata source.\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -&quot;, &quot;journal_resource&quot;: &quot;urn:issn:1087-0156:vol:42:issue:4&quot;, &quot;zotero_rdf_article&quot;: &quot;    &lt;bib:Article rdf:about=\&quot;https://doi.org/10.1038/s41587-023-01828-2\&quot;&gt;\n        &lt;z:itemType&gt;journalArticle&lt;/z:itemType&gt;\n        &lt;dcterms:isPartOf rdf:resource=\&quot;urn:issn:1087-0156:vol:42:issue:4\&quot;/&gt;\n        &lt;dc:title&gt;Combining reference genomes into a pangenome graph improves accuracy and reduces bias&lt;/dc:title&gt;\n        &lt;dc:date&gt;2024-04-01&lt;/dc:date&gt;\n        &lt;z:libraryCatalog&gt;Crossref&lt;/z:libraryCatalog&gt;\n        &lt;dc:identifier&gt;\n            &lt;dcterms:URI&gt;\n                &lt;rdf:value&gt;https://doi.org/10.1038/s41587-023-01828-2&lt;/rdf:value&gt;\n            &lt;/dcterms:URI&gt;\n        &lt;/dc:identifier&gt;\n        &lt;dc:identifier&gt;DOI 10.1038/s41587-023-01828-2&lt;/dc:identifier&gt;\n        &lt;bib:pages&gt;580-581&lt;/bib:pages&gt;\n        &lt;z:citationKey&gt;unknown-authorCombiningReferenceGenomes2024&lt;/z:citationKey&gt;\n    &lt;/bib:Article&gt;&quot;, &quot;zotero_rdf_journal&quot;: &quot;    &lt;bib:Journal rdf:about=\&quot;urn:issn:1087-0156:vol:42:issue:4\&quot;&gt;\n        &lt;prism:volume&gt;42&lt;/prism:volume&gt;\n        &lt;dc:title&gt;Nature Biotechnology&lt;/dc:title&gt;\n        &lt;prism:number&gt;4&lt;/prism:number&gt;\n        &lt;dc:identifier&gt;ISSN 1087-0156&lt;/dc:identifier&gt;\n    &lt;/bib:Journal&gt;&quot;}"
+                    >
+                      <div class="ref-controls">
+                        <label class="check-row"><input type="checkbox"> Select</label>
+                        <span class="marker">(Unknown author et al., 2024)</span>
+                      </div>
+                      <div class="ref-topline">
+                        <span class="grade">metadata-only</span>
+                        <span>2 / 2</span>
+                      </div>
+                      <h3>Combining reference genomes into a pangenome graph improves accuracy and reduces bias</h3>
+                      <p class="meta">Nature Biotechnology · Nature Portfolio · 2024</p>
+                      <p class="authors"></p>
+                      <p class="abstract">No abstract snippet available from Crossref metadata.</p>
+                      <a href="https://doi.org/10.1038/s41587-023-01828-2" target="_blank" rel="noreferrer">https://doi.org/10.1038/s41587-023-01828-2</a>
+                    </article>
+                    
+              </div>
+            </section>
+            
+            <section class="segment-card" id="S005">
+              <div class="segment-head">
+                <span class="segment-id">S005 · Sentence 5</span>
+                <span class="query">Query: Autonomous AI agents executing in open web environments are vulnerable to indirect prompt injection and adversarial manipulation necessitating isolated sandboxing and local execution to protect user</span>
+              </div>
+              <p class="segment-text">Autonomous AI agents executing in open web environments are vulnerable to indirect prompt injection and adversarial manipulation, necessitating isolated sandboxing and local execution to protect user credentials.</p>
+              <div class="insert-row">
+                <span>Suggested insert</span>
+                <code>No candidate</code>
+              </div>
+              <div class="references-grid">
+                <p class="empty">No in-scope candidate was found for this segment.</p>
+              </div>
+            </section>
+            
+            <section class="segment-card" id="S006">
+              <div class="segment-head">
+                <span class="segment-id">S006 · Sentence 6</span>
+                <span class="query">Query: Recording verifiable execution logs and state mutations enables post-hoc auditability transparency and human trust in autonomous agent decision-making</span>
+              </div>
+              <p class="segment-text">Recording verifiable execution logs and state mutations enables post-hoc auditability, transparency, and human trust in autonomous agent decision-making.</p>
+              <div class="insert-row">
+                <span>Suggested insert</span>
+                <code>(Conti et al., 2026)</code>
+              </div>
+              <div class="references-grid">
+                
+                    <article
+                      class="reference"
+                      data-key="10.1038/s44460-025-00020-0"
+                      data-title="Integrated μECoG–CMOS system enables high-density neural recording"
+                      data-journal="Nature Sensors"
+                      data-doi="10.1038/s44460-025-00020-0"
+                      data-year="2026"
+                      data-authors="Conti, Silvia"
+                      data-segment="Recording verifiable execution logs and state mutations enables post-hoc auditability, transparency, and human trust in autonomous agent decision-making."
+                      data-record="{&quot;title&quot;: &quot;Integrated μECoG–CMOS system enables high-density neural recording&quot;, &quot;journal&quot;: &quot;Nature Sensors&quot;, &quot;family&quot;: &quot;Nature Portfolio&quot;, &quot;year&quot;: &quot;2026&quot;, &quot;doi&quot;: &quot;10.1038/s44460-025-00020-0&quot;, &quot;pmid&quot;: &quot;&quot;, &quot;url&quot;: &quot;https://doi.org/10.1038/s44460-025-00020-0&quot;, &quot;doi_url&quot;: &quot;https://doi.org/10.1038/s44460-025-00020-0&quot;, &quot;volume&quot;: &quot;1&quot;, &quot;issue&quot;: &quot;1&quot;, &quot;start_page&quot;: &quot;7&quot;, &quot;end_page&quot;: &quot;7&quot;, &quot;issn&quot;: &quot;3059-4499&quot;, &quot;authors&quot;: [&quot;Conti, Silvia&quot;], &quot;abstract&quot;: &quot;&quot;, &quot;type&quot;: &quot;journal-article&quot;, &quot;score&quot;: 18.33506, &quot;source_query&quot;: &quot;Recording verifiable execution logs state mutations enables post-hoc&quot;, &quot;source_catalog&quot;: &quot;Crossref&quot;, &quot;author_metadata_status&quot;: &quot;complete&quot;, &quot;author_warnings&quot;: [], &quot;citation_marker&quot;: &quot;(Conti et al., 2026)&quot;, &quot;support_grade&quot;: &quot;metadata-only candidate&quot;, &quot;screening_note&quot;: &quot;Inspect abstract/publisher page before citing this paper as support.&quot;, &quot;enw_record&quot;: &quot;%0 Journal Article\n%T Integrated μECoG–CMOS system enables high-density neural recording\n%A Conti, Silvia\n%J Nature Sensors\n%V 1\n%N 1\n%P 7-7\n%D 2026\n%@ 3059-4499\n%R 10.1038/s44460-025-00020-0\n%U https://doi.org/10.1038/s44460-025-00020-0&quot;, &quot;ris_record&quot;: &quot;TY  - JOUR\nTI  - Integrated μECoG–CMOS system enables high-density neural recording\nAU  - Conti, Silvia\nT2  - Nature Sensors\nJO  - Nature Sensors\nPY  - 2026\nY1  - 2026/01/15\nVL  - 1\nIS  - 1\nSP  - 7\nEP  - 7\nDO  - 10.1038/s44460-025-00020-0\nUR  - https://doi.org/10.1038/s44460-025-00020-0\nSN  - 3059-4499\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -&quot;, &quot;journal_resource&quot;: &quot;urn:issn:3059-4499:vol:1:issue:1&quot;, &quot;zotero_rdf_article&quot;: &quot;    &lt;bib:Article rdf:about=\&quot;https://doi.org/10.1038/s44460-025-00020-0\&quot;&gt;\n        &lt;z:itemType&gt;journalArticle&lt;/z:itemType&gt;\n        &lt;dcterms:isPartOf rdf:resource=\&quot;urn:issn:3059-4499:vol:1:issue:1\&quot;/&gt;\n        &lt;bib:authors&gt;\n            &lt;rdf:Seq&gt;\n                &lt;rdf:li&gt;\n                    &lt;foaf:Person&gt;\n                        &lt;foaf:surname&gt;Conti&lt;/foaf:surname&gt;\n                        &lt;foaf:givenName&gt;Silvia&lt;/foaf:givenName&gt;\n                    &lt;/foaf:Person&gt;\n                &lt;/rdf:li&gt;\n            &lt;/rdf:Seq&gt;\n        &lt;/bib:authors&gt;\n        &lt;dc:title&gt;Integrated μECoG–CMOS system enables high-density neural recording&lt;/dc:title&gt;\n        &lt;dc:date&gt;2026-01-15&lt;/dc:date&gt;\n        &lt;z:libraryCatalog&gt;Crossref&lt;/z:libraryCatalog&gt;\n        &lt;dc:identifier&gt;\n            &lt;dcterms:URI&gt;\n                &lt;rdf:value&gt;https://doi.org/10.1038/s44460-025-00020-0&lt;/rdf:value&gt;\n            &lt;/dcterms:URI&gt;\n        &lt;/dc:identifier&gt;\n        &lt;dc:identifier&gt;DOI 10.1038/s44460-025-00020-0&lt;/dc:identifier&gt;\n        &lt;bib:pages&gt;7-7&lt;/bib:pages&gt;\n        &lt;z:citationKey&gt;contiIntegratedEcogCmos2026&lt;/z:citationKey&gt;\n    &lt;/bib:Article&gt;&quot;, &quot;zotero_rdf_journal&quot;: &quot;    &lt;bib:Journal rdf:about=\&quot;urn:issn:3059-4499:vol:1:issue:1\&quot;&gt;\n        &lt;prism:volume&gt;1&lt;/prism:volume&gt;\n        &lt;dc:title&gt;Nature Sensors&lt;/dc:title&gt;\n        &lt;prism:number&gt;1&lt;/prism:number&gt;\n        &lt;dc:identifier&gt;ISSN 3059-4499&lt;/dc:identifier&gt;\n    &lt;/bib:Journal&gt;&quot;}"
+                    >
+                      <div class="ref-controls">
+                        <label class="check-row"><input type="checkbox"> Select</label>
+                        <span class="marker">(Conti et al., 2026)</span>
+                      </div>
+                      <div class="ref-topline">
+                        <span class="grade">metadata-only</span>
+                        <span>1 / 1</span>
+                      </div>
+                      <h3>Integrated μECoG–CMOS system enables high-density neural recording</h3>
+                      <p class="meta">Nature Sensors · Nature Portfolio · 2026</p>
+                      <p class="authors">Conti, Silvia</p>
+                      <p class="abstract">No abstract snippet available from Crossref metadata.</p>
+                      <a href="https://doi.org/10.1038/s44460-025-00020-0" target="_blank" rel="noreferrer">https://doi.org/10.1038/s44460-025-00020-0</a>
+                    </article>
+                    
+              </div>
+            </section>
+            
+    </main>
+    <aside>
+      <h2 class="selection-title">Selected references</h2>
+      <p class="selection-meta">Tick the references you want. The download button exports the selection in the chosen format. If nothing is selected, it exports all references.</p>
+      <div id="selectionList" class="selection-list"></div>
+      <div id="selectionEmpty" class="empty-state">No references selected yet.</div>
+    </aside>
+  </div>
+  <div class="modal-overlay" id="summaryModal" aria-hidden="false">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+      <div class="modal-inner">
+        <h2 id="summaryTitle">Ready to review citations</h2>
+        <p>This page behaves more like a compact Scholar browser: filter by year, browse related results, select the citations you trust, and download them as ENW, RIS, or Zotero RDF.</p>
+        <div class="stats">
+          <div class="stat"><b>6</b><span>segments</span></div>
+          <div class="stat"><b>5</b><span>unique references</span></div>
+        </div>
+        <p class="meta">Important: these are still metadata-level candidates. Selection is your decision, not an automatic validity guarantee.</p>
+        <div class="modal-actions">
+          <a href="references.ris" download>Download original RIS file</a>
+          <button id="closeSummary" type="button" onclick="document.getElementById('summaryModal').classList.add('is-hidden'); document.getElementById('summaryModal').setAttribute('aria-hidden', 'true');">Start browsing</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script id="citationData" type="application/json">{"segmentCount": 6, "referenceCount": 5, "defaultExportFormat": "ris", "defaultExportName": "references.ris", "references": [{"title": "Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications", "journal": "npj Quantum Information", "family": "Nature Portfolio", "year": "2021", "doi": "10.1038/s41534-021-00404-3", "pmid": "", "url": "https://doi.org/10.1038/s41534-021-00404-3", "doi_url": "https://doi.org/10.1038/s41534-021-00404-3", "volume": "7", "issue": "1", "start_page": "80", "end_page": "", "issn": "2056-6387", "authors": ["Cai, Zhenyu"], "abstract": "Abstract Noise in quantum hardware remains the biggest roadblock for the implementation of quantum computers. To fight the noise in the practical application of near-term quantum computers, instead of relying on quantum error correction which requires large qubit overhead, we turn to quantum error mitigation, in which we make use of extra measurements. Error extrapolation is an error mitigation technique that has been successfully implemented experimentally. Numerical simulation and heuristic arguments have indicated that exponential curves are effective for extrapolation in the large circuit limit with an expected circuit error count around unity. In this Article, we extend this to multi-exponential error extrapolation and provide more rigorous proof for its effectiveness under Pauli noise. This is further validated via our numerical simulations, showing orders of magnitude improvements in the estimation accuracy over single-exponential extrapolation. Moreover, we develop methods to combine error extrapolation with two other error mitigation techniques: quasi-probability and symmetry verification, through exploiting features of these individual techniques. As shown in our simulation, our combined method can achieve low estimation bias with a sampling cost multiple times smaller than quasi-probability while without needing to be able to adjust the hardware error rate as required in canonical error extrapolation.", "type": "journal-article", "score": 19.073298, "source_query": "exponential growth web information multi-tab workflows renders manual", "source_catalog": "Crossref", "author_metadata_status": "complete", "author_warnings": [], "citation_marker": "(Cai et al., 2021)", "support_grade": "metadata-only candidate", "screening_note": "Inspect abstract/publisher page before citing this paper as support.", "enw_record": "%0 Journal Article\n%T Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications\n%A Cai, Zhenyu\n%J npj Quantum Information\n%V 7\n%N 1\n%P 80\n%D 2021\n%@ 2056-6387\n%R 10.1038/s41534-021-00404-3\n%U https://doi.org/10.1038/s41534-021-00404-3", "ris_record": "TY  - JOUR\nTI  - Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications\nAU  - Cai, Zhenyu\nT2  - npj Quantum Information\nJO  - npj Quantum Information\nPY  - 2021\nY1  - 2021/05/25\nVL  - 7\nIS  - 1\nSP  - 80\nDO  - 10.1038/s41534-021-00404-3\nUR  - https://doi.org/10.1038/s41534-021-00404-3\nSN  - 2056-6387\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -", "journal_resource": "urn:issn:2056-6387:vol:7:issue:1", "zotero_rdf_article": "    <bib:Article rdf:about=\"https://doi.org/10.1038/s41534-021-00404-3\">\n        <z:itemType>journalArticle</z:itemType>\n        <dcterms:isPartOf rdf:resource=\"urn:issn:2056-6387:vol:7:issue:1\"/>\n        <bib:authors>\n            <rdf:Seq>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Cai</foaf:surname>\n                        <foaf:givenName>Zhenyu</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n            </rdf:Seq>\n        </bib:authors>\n        <dc:title>Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications</dc:title>\n        <dc:date>2021-05-25</dc:date>\n        <z:libraryCatalog>Crossref</z:libraryCatalog>\n        <dc:identifier>\n            <dcterms:URI>\n                <rdf:value>https://doi.org/10.1038/s41534-021-00404-3</rdf:value>\n            </dcterms:URI>\n        </dc:identifier>\n        <dc:identifier>DOI 10.1038/s41534-021-00404-3</dc:identifier>\n        <bib:pages>80</bib:pages>\n        <z:citationKey>caiMultiExponentialError2021</z:citationKey>\n    </bib:Article>", "zotero_rdf_journal": "    <bib:Journal rdf:about=\"urn:issn:2056-6387:vol:7:issue:1\">\n        <prism:volume>7</prism:volume>\n        <dc:title>npj Quantum Information</dc:title>\n        <prism:number>1</prism:number>\n        <dc:identifier>ISSN 2056-6387</dc:identifier>\n    </bib:Journal>"}, {"title": "Enhancing the capabilities of large language models for API calls through knowledge graphs", "journal": "Scientific Reports", "family": "Nature Portfolio", "year": "2026", "doi": "10.1038/s41598-026-47696-z", "pmid": "", "url": "https://doi.org/10.1038/s41598-026-47696-z", "doi_url": "https://doi.org/10.1038/s41598-026-47696-z", "volume": "16", "issue": "1", "start_page": "16938", "end_page": "", "issn": "2045-2322", "authors": ["Yang, Ye", "Xiao, Xue", "Yin, Ping", "Xie, Taotao", "Ye, Yang"], "abstract": "Abstract API calls by large language model (LLM) represent a cutting-edge technique in data analysis. However, the potential of LLM to effectively utilize tools through API calls remains underexplored in knowledge-intensive sectors such as the meteorological industry. In this paper, we propose a system, named KG2data, that integrates knowledge graphs, LLM, React agents, and tool usage technologies to perform API calls for intelligent data acquisition and query handling in the meteorological domain. We test the accuracy of the system’s API calls using a virtual API. The baseline systems for comparison are chat2data (KG2data without knowledge) and RAG2data (KG2data with a vector database replacing the knowledge graph). Our experimental results demonstrate that the proposed system (1.43%, 0% and 88.57% in 3 evaluation metrics) outperforms RAG2data (16%, 10% and 72.14% in 3 evaluation metrics) and chat2data (7.14%, 8.57% and 71.43% in 3 evaluation metrics) in terms of failure rate of name recognition, failure rate of hallucination recognition and accuracy rate for API calls. Our system integrates knowledge graph, LLM, and ReAct-master agent technologies. Unlike current LLM used for API calls, our system overcomes the challenge of limited domain-specific knowledge of LLM, which often makes it difficult to address complex queries containing specialized terminology or lengthy questions. By utilizing knowledge graphs as long-term memory, our system significantly improves conten-retrieval coverage, handling of complex queries, industry-specific logical reasoning, deep semantic relationships among entities, and the integration of heterogeneous data. Additionally, it addresses the high computational costs associated with training or fine-tuning LLM, making it more adaptable to the dynamic nature of domain knowledge and APIs. In summary, the KG2data system offers a fresh perspective for intelligent knowledge-based question answering and data analysis in knowledge-intensive industries.", "type": "journal-article", "score": 29.52229, "source_query": "Augmenting large language models with dynamic tool execution web search and digital API integration enables autonomous agents to overcome the limitations of static parametric knowledge", "source_catalog": "Crossref", "author_metadata_status": "complete", "author_warnings": [], "citation_marker": "(Yang et al., 2026)", "support_grade": "metadata-only candidate", "screening_note": "Inspect abstract/publisher page before citing this paper as support.", "enw_record": "%0 Journal Article\n%T Enhancing the capabilities of large language models for API calls through knowledge graphs\n%A Yang, Ye\n%A Xiao, Xue\n%A Yin, Ping\n%A Xie, Taotao\n%A Ye, Yang\n%J Scientific Reports\n%V 16\n%N 1\n%P 16938\n%D 2026\n%@ 2045-2322\n%R 10.1038/s41598-026-47696-z\n%U https://doi.org/10.1038/s41598-026-47696-z", "ris_record": "TY  - JOUR\nTI  - Enhancing the capabilities of large language models for API calls through knowledge graphs\nAU  - Yang, Ye\nAU  - Xiao, Xue\nAU  - Yin, Ping\nAU  - Xie, Taotao\nAU  - Ye, Yang\nT2  - Scientific Reports\nJO  - Scientific Reports\nPY  - 2026\nY1  - 2026/04/10\nVL  - 16\nIS  - 1\nSP  - 16938\nDO  - 10.1038/s41598-026-47696-z\nUR  - https://doi.org/10.1038/s41598-026-47696-z\nSN  - 2045-2322\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -", "journal_resource": "urn:issn:2045-2322:vol:16:issue:1", "zotero_rdf_article": "    <bib:Article rdf:about=\"https://doi.org/10.1038/s41598-026-47696-z\">\n        <z:itemType>journalArticle</z:itemType>\n        <dcterms:isPartOf rdf:resource=\"urn:issn:2045-2322:vol:16:issue:1\"/>\n        <bib:authors>\n            <rdf:Seq>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Yang</foaf:surname>\n                        <foaf:givenName>Ye</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Xiao</foaf:surname>\n                        <foaf:givenName>Xue</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Yin</foaf:surname>\n                        <foaf:givenName>Ping</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Xie</foaf:surname>\n                        <foaf:givenName>Taotao</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Ye</foaf:surname>\n                        <foaf:givenName>Yang</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n            </rdf:Seq>\n        </bib:authors>\n        <dc:title>Enhancing the capabilities of large language models for API calls through knowledge graphs</dc:title>\n        <dc:date>2026-04-10</dc:date>\n        <z:libraryCatalog>Crossref</z:libraryCatalog>\n        <dc:identifier>\n            <dcterms:URI>\n                <rdf:value>https://doi.org/10.1038/s41598-026-47696-z</rdf:value>\n            </dcterms:URI>\n        </dc:identifier>\n        <dc:identifier>DOI 10.1038/s41598-026-47696-z</dc:identifier>\n        <bib:pages>16938</bib:pages>\n        <z:citationKey>yangEnhancingTheCapabilities2026</z:citationKey>\n    </bib:Article>", "zotero_rdf_journal": "    <bib:Journal rdf:about=\"urn:issn:2045-2322:vol:16:issue:1\">\n        <prism:volume>16</prism:volume>\n        <dc:title>Scientific Reports</dc:title>\n        <prism:number>1</prism:number>\n        <dc:identifier>ISSN 2045-2322</dc:identifier>\n    </bib:Journal>"}, {"title": "Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection", "journal": "Scientific Reports", "family": "Nature Portfolio", "year": "2026", "doi": "10.1038/s41598-026-55561-2", "pmid": "", "url": "https://doi.org/10.1038/s41598-026-55561-2", "doi_url": "https://doi.org/10.1038/s41598-026-55561-2", "volume": "16", "issue": "1", "start_page": "24588", "end_page": "", "issn": "2045-2322", "authors": ["Ahmadpanah, Seyed Hossein"], "abstract": "", "type": "journal-article", "score": 27.468094, "source_query": "Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy", "source_catalog": "Crossref", "author_metadata_status": "complete", "author_warnings": [], "citation_marker": "(Ahmadpanah et al., 2026)", "support_grade": "metadata-only candidate", "screening_note": "Inspect abstract/publisher page before citing this paper as support.", "enw_record": "%0 Journal Article\n%T Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection\n%A Ahmadpanah, Seyed Hossein\n%J Scientific Reports\n%V 16\n%N 1\n%P 24588\n%D 2026\n%@ 2045-2322\n%R 10.1038/s41598-026-55561-2\n%U https://doi.org/10.1038/s41598-026-55561-2", "ris_record": "TY  - JOUR\nTI  - Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection\nAU  - Ahmadpanah, Seyed Hossein\nT2  - Scientific Reports\nJO  - Scientific Reports\nPY  - 2026\nY1  - 2026/05/29\nVL  - 16\nIS  - 1\nSP  - 24588\nDO  - 10.1038/s41598-026-55561-2\nUR  - https://doi.org/10.1038/s41598-026-55561-2\nSN  - 2045-2322\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -", "journal_resource": "urn:issn:2045-2322:vol:16:issue:1", "zotero_rdf_article": "    <bib:Article rdf:about=\"https://doi.org/10.1038/s41598-026-55561-2\">\n        <z:itemType>journalArticle</z:itemType>\n        <dcterms:isPartOf rdf:resource=\"urn:issn:2045-2322:vol:16:issue:1\"/>\n        <bib:authors>\n            <rdf:Seq>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Ahmadpanah</foaf:surname>\n                        <foaf:givenName>Seyed Hossein</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n            </rdf:Seq>\n        </bib:authors>\n        <dc:title>Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection</dc:title>\n        <dc:date>2026-05-29</dc:date>\n        <z:libraryCatalog>Crossref</z:libraryCatalog>\n        <dc:identifier>\n            <dcterms:URI>\n                <rdf:value>https://doi.org/10.1038/s41598-026-55561-2</rdf:value>\n            </dcterms:URI>\n        </dc:identifier>\n        <dc:identifier>DOI 10.1038/s41598-026-55561-2</dc:identifier>\n        <bib:pages>24588</bib:pages>\n        <z:citationKey>ahmadpanahDistillingStructuralReasoning2026</z:citationKey>\n    </bib:Article>", "zotero_rdf_journal": "    <bib:Journal rdf:about=\"urn:issn:2045-2322:vol:16:issue:1\">\n        <prism:volume>16</prism:volume>\n        <dc:title>Scientific Reports</dc:title>\n        <prism:number>1</prism:number>\n        <dc:identifier>ISSN 2045-2322</dc:identifier>\n    </bib:Journal>"}, {"title": "Combining reference genomes into a pangenome graph improves accuracy and reduces bias", "journal": "Nature Biotechnology", "family": "Nature Portfolio", "year": "2024", "doi": "10.1038/s41587-023-01828-2", "pmid": "", "url": "https://doi.org/10.1038/s41587-023-01828-2", "doi_url": "https://doi.org/10.1038/s41587-023-01828-2", "volume": "42", "issue": "4", "start_page": "580", "end_page": "581", "issn": "1087-0156", "authors": [], "abstract": "", "type": "journal-article", "score": 23.018538, "source_query": "Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy", "source_catalog": "Crossref", "author_metadata_status": "incomplete", "author_warnings": ["No structured author list was supplied by the metadata source."], "citation_marker": "(Unknown author et al., 2024)", "support_grade": "metadata-only candidate", "screening_note": "Inspect abstract/publisher page before citing this paper as support.", "enw_record": "%0 Journal Article\n%T Combining reference genomes into a pangenome graph improves accuracy and reduces bias\n%J Nature Biotechnology\n%V 42\n%N 4\n%P 580-581\n%D 2024\n%@ 1087-0156\n%R 10.1038/s41587-023-01828-2\n%U https://doi.org/10.1038/s41587-023-01828-2", "ris_record": "TY  - JOUR\nTI  - Combining reference genomes into a pangenome graph improves accuracy and reduces bias\nT2  - Nature Biotechnology\nJO  - Nature Biotechnology\nPY  - 2024\nY1  - 2024/04/01\nVL  - 42\nIS  - 4\nSP  - 580\nEP  - 581\nDO  - 10.1038/s41587-023-01828-2\nUR  - https://doi.org/10.1038/s41587-023-01828-2\nSN  - 1087-0156\nN1  - Author metadata warning: No structured author list was supplied by the metadata source.\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -", "journal_resource": "urn:issn:1087-0156:vol:42:issue:4", "zotero_rdf_article": "    <bib:Article rdf:about=\"https://doi.org/10.1038/s41587-023-01828-2\">\n        <z:itemType>journalArticle</z:itemType>\n        <dcterms:isPartOf rdf:resource=\"urn:issn:1087-0156:vol:42:issue:4\"/>\n        <dc:title>Combining reference genomes into a pangenome graph improves accuracy and reduces bias</dc:title>\n        <dc:date>2024-04-01</dc:date>\n        <z:libraryCatalog>Crossref</z:libraryCatalog>\n        <dc:identifier>\n            <dcterms:URI>\n                <rdf:value>https://doi.org/10.1038/s41587-023-01828-2</rdf:value>\n            </dcterms:URI>\n        </dc:identifier>\n        <dc:identifier>DOI 10.1038/s41587-023-01828-2</dc:identifier>\n        <bib:pages>580-581</bib:pages>\n        <z:citationKey>unknown-authorCombiningReferenceGenomes2024</z:citationKey>\n    </bib:Article>", "zotero_rdf_journal": "    <bib:Journal rdf:about=\"urn:issn:1087-0156:vol:42:issue:4\">\n        <prism:volume>42</prism:volume>\n        <dc:title>Nature Biotechnology</dc:title>\n        <prism:number>4</prism:number>\n        <dc:identifier>ISSN 1087-0156</dc:identifier>\n    </bib:Journal>"}, {"title": "Integrated μECoG–CMOS system enables high-density neural recording", "journal": "Nature Sensors", "family": "Nature Portfolio", "year": "2026", "doi": "10.1038/s44460-025-00020-0", "pmid": "", "url": "https://doi.org/10.1038/s44460-025-00020-0", "doi_url": "https://doi.org/10.1038/s44460-025-00020-0", "volume": "1", "issue": "1", "start_page": "7", "end_page": "7", "issn": "3059-4499", "authors": ["Conti, Silvia"], "abstract": "", "type": "journal-article", "score": 18.33506, "source_query": "Recording verifiable execution logs state mutations enables post-hoc", "source_catalog": "Crossref", "author_metadata_status": "complete", "author_warnings": [], "citation_marker": "(Conti et al., 2026)", "support_grade": "metadata-only candidate", "screening_note": "Inspect abstract/publisher page before citing this paper as support.", "enw_record": "%0 Journal Article\n%T Integrated μECoG–CMOS system enables high-density neural recording\n%A Conti, Silvia\n%J Nature Sensors\n%V 1\n%N 1\n%P 7-7\n%D 2026\n%@ 3059-4499\n%R 10.1038/s44460-025-00020-0\n%U https://doi.org/10.1038/s44460-025-00020-0", "ris_record": "TY  - JOUR\nTI  - Integrated μECoG–CMOS system enables high-density neural recording\nAU  - Conti, Silvia\nT2  - Nature Sensors\nJO  - Nature Sensors\nPY  - 2026\nY1  - 2026/01/15\nVL  - 1\nIS  - 1\nSP  - 7\nEP  - 7\nDO  - 10.1038/s44460-025-00020-0\nUR  - https://doi.org/10.1038/s44460-025-00020-0\nSN  - 3059-4499\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -", "journal_resource": "urn:issn:3059-4499:vol:1:issue:1", "zotero_rdf_article": "    <bib:Article rdf:about=\"https://doi.org/10.1038/s44460-025-00020-0\">\n        <z:itemType>journalArticle</z:itemType>\n        <dcterms:isPartOf rdf:resource=\"urn:issn:3059-4499:vol:1:issue:1\"/>\n        <bib:authors>\n            <rdf:Seq>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Conti</foaf:surname>\n                        <foaf:givenName>Silvia</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n            </rdf:Seq>\n        </bib:authors>\n        <dc:title>Integrated μECoG–CMOS system enables high-density neural recording</dc:title>\n        <dc:date>2026-01-15</dc:date>\n        <z:libraryCatalog>Crossref</z:libraryCatalog>\n        <dc:identifier>\n            <dcterms:URI>\n                <rdf:value>https://doi.org/10.1038/s44460-025-00020-0</rdf:value>\n            </dcterms:URI>\n        </dc:identifier>\n        <dc:identifier>DOI 10.1038/s44460-025-00020-0</dc:identifier>\n        <bib:pages>7-7</bib:pages>\n        <z:citationKey>contiIntegratedEcogCmos2026</z:citationKey>\n    </bib:Article>", "zotero_rdf_journal": "    <bib:Journal rdf:about=\"urn:issn:3059-4499:vol:1:issue:1\">\n        <prism:volume>1</prism:volume>\n        <dc:title>Nature Sensors</dc:title>\n        <prism:number>1</prism:number>\n        <dc:identifier>ISSN 3059-4499</dc:identifier>\n    </bib:Journal>"}], "segments": [{"id": "S001", "order": 1, "text": "The exponential growth of web information and multi-tab workflows renders manual navigation, cross-tab synthesis, and repetitive multi-step execution cognitively demanding and fragmented for human users.", "query": "The exponential growth of web information and multi-tab workflows renders manual navigation cross-tab synthesis and repetitive multi-step execution cognitively demanding and fragmented for human users", "suggestedInsertText": "(Cai et al., 2021)", "references": [{"title": "Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications", "journal": "npj Quantum Information", "family": "Nature Portfolio", "year": "2021", "doi": "10.1038/s41534-021-00404-3", "pmid": "", "url": "https://doi.org/10.1038/s41534-021-00404-3", "doi_url": "https://doi.org/10.1038/s41534-021-00404-3", "volume": "7", "issue": "1", "start_page": "80", "end_page": "", "issn": "2056-6387", "authors": ["Cai, Zhenyu"], "abstract": "Abstract Noise in quantum hardware remains the biggest roadblock for the implementation of quantum computers. To fight the noise in the practical application of near-term quantum computers, instead of relying on quantum error correction which requires large qubit overhead, we turn to quantum error mitigation, in which we make use of extra measurements. Error extrapolation is an error mitigation technique that has been successfully implemented experimentally. Numerical simulation and heuristic arguments have indicated that exponential curves are effective for extrapolation in the large circuit limit with an expected circuit error count around unity. In this Article, we extend this to multi-exponential error extrapolation and provide more rigorous proof for its effectiveness under Pauli noise. This is further validated via our numerical simulations, showing orders of magnitude improvements in the estimation accuracy over single-exponential extrapolation. Moreover, we develop methods to combine error extrapolation with two other error mitigation techniques: quasi-probability and symmetry verification, through exploiting features of these individual techniques. As shown in our simulation, our combined method can achieve low estimation bias with a sampling cost multiple times smaller than quasi-probability while without needing to be able to adjust the hardware error rate as required in canonical error extrapolation.", "type": "journal-article", "score": 19.073298, "source_query": "exponential growth web information multi-tab workflows renders manual", "source_catalog": "Crossref", "author_metadata_status": "complete", "author_warnings": [], "citation_marker": "(Cai et al., 2021)", "support_grade": "metadata-only candidate", "screening_note": "Inspect abstract/publisher page before citing this paper as support.", "enw_record": "%0 Journal Article\n%T Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications\n%A Cai, Zhenyu\n%J npj Quantum Information\n%V 7\n%N 1\n%P 80\n%D 2021\n%@ 2056-6387\n%R 10.1038/s41534-021-00404-3\n%U https://doi.org/10.1038/s41534-021-00404-3", "ris_record": "TY  - JOUR\nTI  - Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications\nAU  - Cai, Zhenyu\nT2  - npj Quantum Information\nJO  - npj Quantum Information\nPY  - 2021\nY1  - 2021/05/25\nVL  - 7\nIS  - 1\nSP  - 80\nDO  - 10.1038/s41534-021-00404-3\nUR  - https://doi.org/10.1038/s41534-021-00404-3\nSN  - 2056-6387\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -", "journal_resource": "urn:issn:2056-6387:vol:7:issue:1", "zotero_rdf_article": "    <bib:Article rdf:about=\"https://doi.org/10.1038/s41534-021-00404-3\">\n        <z:itemType>journalArticle</z:itemType>\n        <dcterms:isPartOf rdf:resource=\"urn:issn:2056-6387:vol:7:issue:1\"/>\n        <bib:authors>\n            <rdf:Seq>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Cai</foaf:surname>\n                        <foaf:givenName>Zhenyu</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n            </rdf:Seq>\n        </bib:authors>\n        <dc:title>Multi-exponential error extrapolation and combining error mitigation techniques for NISQ applications</dc:title>\n        <dc:date>2021-05-25</dc:date>\n        <z:libraryCatalog>Crossref</z:libraryCatalog>\n        <dc:identifier>\n            <dcterms:URI>\n                <rdf:value>https://doi.org/10.1038/s41534-021-00404-3</rdf:value>\n            </dcterms:URI>\n        </dc:identifier>\n        <dc:identifier>DOI 10.1038/s41534-021-00404-3</dc:identifier>\n        <bib:pages>80</bib:pages>\n        <z:citationKey>caiMultiExponentialError2021</z:citationKey>\n    </bib:Article>", "zotero_rdf_journal": "    <bib:Journal rdf:about=\"urn:issn:2056-6387:vol:7:issue:1\">\n        <prism:volume>7</prism:volume>\n        <dc:title>npj Quantum Information</dc:title>\n        <prism:number>1</prism:number>\n        <dc:identifier>ISSN 2056-6387</dc:identifier>\n    </bib:Journal>"}]}, {"id": "S002", "order": 2, "text": "Augmenting large language models with dynamic tool execution, web search, and digital API integration enables autonomous agents to overcome the limitations of static parametric knowledge.", "query": "Augmenting large language models with dynamic tool execution web search and digital API integration enables autonomous agents to overcome the limitations of static parametric knowledge", "suggestedInsertText": "(Yang et al., 2026)", "references": [{"title": "Enhancing the capabilities of large language models for API calls through knowledge graphs", "journal": "Scientific Reports", "family": "Nature Portfolio", "year": "2026", "doi": "10.1038/s41598-026-47696-z", "pmid": "", "url": "https://doi.org/10.1038/s41598-026-47696-z", "doi_url": "https://doi.org/10.1038/s41598-026-47696-z", "volume": "16", "issue": "1", "start_page": "16938", "end_page": "", "issn": "2045-2322", "authors": ["Yang, Ye", "Xiao, Xue", "Yin, Ping", "Xie, Taotao", "Ye, Yang"], "abstract": "Abstract API calls by large language model (LLM) represent a cutting-edge technique in data analysis. However, the potential of LLM to effectively utilize tools through API calls remains underexplored in knowledge-intensive sectors such as the meteorological industry. In this paper, we propose a system, named KG2data, that integrates knowledge graphs, LLM, React agents, and tool usage technologies to perform API calls for intelligent data acquisition and query handling in the meteorological domain. We test the accuracy of the system’s API calls using a virtual API. The baseline systems for comparison are chat2data (KG2data without knowledge) and RAG2data (KG2data with a vector database replacing the knowledge graph). Our experimental results demonstrate that the proposed system (1.43%, 0% and 88.57% in 3 evaluation metrics) outperforms RAG2data (16%, 10% and 72.14% in 3 evaluation metrics) and chat2data (7.14%, 8.57% and 71.43% in 3 evaluation metrics) in terms of failure rate of name recognition, failure rate of hallucination recognition and accuracy rate for API calls. Our system integrates knowledge graph, LLM, and ReAct-master agent technologies. Unlike current LLM used for API calls, our system overcomes the challenge of limited domain-specific knowledge of LLM, which often makes it difficult to address complex queries containing specialized terminology or lengthy questions. By utilizing knowledge graphs as long-term memory, our system significantly improves conten-retrieval coverage, handling of complex queries, industry-specific logical reasoning, deep semantic relationships among entities, and the integration of heterogeneous data. Additionally, it addresses the high computational costs associated with training or fine-tuning LLM, making it more adaptable to the dynamic nature of domain knowledge and APIs. In summary, the KG2data system offers a fresh perspective for intelligent knowledge-based question answering and data analysis in knowledge-intensive industries.", "type": "journal-article", "score": 29.52229, "source_query": "Augmenting large language models with dynamic tool execution web search and digital API integration enables autonomous agents to overcome the limitations of static parametric knowledge", "source_catalog": "Crossref", "author_metadata_status": "complete", "author_warnings": [], "citation_marker": "(Yang et al., 2026)", "support_grade": "metadata-only candidate", "screening_note": "Inspect abstract/publisher page before citing this paper as support.", "enw_record": "%0 Journal Article\n%T Enhancing the capabilities of large language models for API calls through knowledge graphs\n%A Yang, Ye\n%A Xiao, Xue\n%A Yin, Ping\n%A Xie, Taotao\n%A Ye, Yang\n%J Scientific Reports\n%V 16\n%N 1\n%P 16938\n%D 2026\n%@ 2045-2322\n%R 10.1038/s41598-026-47696-z\n%U https://doi.org/10.1038/s41598-026-47696-z", "ris_record": "TY  - JOUR\nTI  - Enhancing the capabilities of large language models for API calls through knowledge graphs\nAU  - Yang, Ye\nAU  - Xiao, Xue\nAU  - Yin, Ping\nAU  - Xie, Taotao\nAU  - Ye, Yang\nT2  - Scientific Reports\nJO  - Scientific Reports\nPY  - 2026\nY1  - 2026/04/10\nVL  - 16\nIS  - 1\nSP  - 16938\nDO  - 10.1038/s41598-026-47696-z\nUR  - https://doi.org/10.1038/s41598-026-47696-z\nSN  - 2045-2322\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -", "journal_resource": "urn:issn:2045-2322:vol:16:issue:1", "zotero_rdf_article": "    <bib:Article rdf:about=\"https://doi.org/10.1038/s41598-026-47696-z\">\n        <z:itemType>journalArticle</z:itemType>\n        <dcterms:isPartOf rdf:resource=\"urn:issn:2045-2322:vol:16:issue:1\"/>\n        <bib:authors>\n            <rdf:Seq>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Yang</foaf:surname>\n                        <foaf:givenName>Ye</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Xiao</foaf:surname>\n                        <foaf:givenName>Xue</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Yin</foaf:surname>\n                        <foaf:givenName>Ping</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Xie</foaf:surname>\n                        <foaf:givenName>Taotao</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Ye</foaf:surname>\n                        <foaf:givenName>Yang</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n            </rdf:Seq>\n        </bib:authors>\n        <dc:title>Enhancing the capabilities of large language models for API calls through knowledge graphs</dc:title>\n        <dc:date>2026-04-10</dc:date>\n        <z:libraryCatalog>Crossref</z:libraryCatalog>\n        <dc:identifier>\n            <dcterms:URI>\n                <rdf:value>https://doi.org/10.1038/s41598-026-47696-z</rdf:value>\n            </dcterms:URI>\n        </dc:identifier>\n        <dc:identifier>DOI 10.1038/s41598-026-47696-z</dc:identifier>\n        <bib:pages>16938</bib:pages>\n        <z:citationKey>yangEnhancingTheCapabilities2026</z:citationKey>\n    </bib:Article>", "zotero_rdf_journal": "    <bib:Journal rdf:about=\"urn:issn:2045-2322:vol:16:issue:1\">\n        <prism:volume>16</prism:volume>\n        <dc:title>Scientific Reports</dc:title>\n        <prism:number>1</prism:number>\n        <dc:identifier>ISSN 2045-2322</dc:identifier>\n    </bib:Journal>"}]}, {"id": "S003", "order": 3, "text": "Human-in-the-loop oversight and tiered intervention mechanisms in autonomous systems balance human agency with autonomous efficiency, mitigating supervisory cognitive fatigue.", "query": "Human-in-the-loop oversight and tiered intervention mechanisms in autonomous systems balance human agency with autonomous efficiency mitigating supervisory cognitive fatigue", "suggestedInsertText": "", "references": []}, {"id": "S004", "order": 4, "text": "Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy.", "query": "Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy", "suggestedInsertText": "(Ahmadpanah et al., 2026) (Unknown author et al., 2024)", "references": [{"title": "Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection", "journal": "Scientific Reports", "family": "Nature Portfolio", "year": "2026", "doi": "10.1038/s41598-026-55561-2", "pmid": "", "url": "https://doi.org/10.1038/s41598-026-55561-2", "doi_url": "https://doi.org/10.1038/s41598-026-55561-2", "volume": "16", "issue": "1", "start_page": "24588", "end_page": "", "issn": "2045-2322", "authors": ["Ahmadpanah, Seyed Hossein"], "abstract": "", "type": "journal-article", "score": 27.468094, "source_query": "Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy", "source_catalog": "Crossref", "author_metadata_status": "complete", "author_warnings": [], "citation_marker": "(Ahmadpanah et al., 2026)", "support_grade": "metadata-only candidate", "screening_note": "Inspect abstract/publisher page before citing this paper as support.", "enw_record": "%0 Journal Article\n%T Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection\n%A Ahmadpanah, Seyed Hossein\n%J Scientific Reports\n%V 16\n%N 1\n%P 24588\n%D 2026\n%@ 2045-2322\n%R 10.1038/s41598-026-55561-2\n%U https://doi.org/10.1038/s41598-026-55561-2", "ris_record": "TY  - JOUR\nTI  - Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection\nAU  - Ahmadpanah, Seyed Hossein\nT2  - Scientific Reports\nJO  - Scientific Reports\nPY  - 2026\nY1  - 2026/05/29\nVL  - 16\nIS  - 1\nSP  - 24588\nDO  - 10.1038/s41598-026-55561-2\nUR  - https://doi.org/10.1038/s41598-026-55561-2\nSN  - 2045-2322\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -", "journal_resource": "urn:issn:2045-2322:vol:16:issue:1", "zotero_rdf_article": "    <bib:Article rdf:about=\"https://doi.org/10.1038/s41598-026-55561-2\">\n        <z:itemType>journalArticle</z:itemType>\n        <dcterms:isPartOf rdf:resource=\"urn:issn:2045-2322:vol:16:issue:1\"/>\n        <bib:authors>\n            <rdf:Seq>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Ahmadpanah</foaf:surname>\n                        <foaf:givenName>Seyed Hossein</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n            </rdf:Seq>\n        </bib:authors>\n        <dc:title>Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection</dc:title>\n        <dc:date>2026-05-29</dc:date>\n        <z:libraryCatalog>Crossref</z:libraryCatalog>\n        <dc:identifier>\n            <dcterms:URI>\n                <rdf:value>https://doi.org/10.1038/s41598-026-55561-2</rdf:value>\n            </dcterms:URI>\n        </dc:identifier>\n        <dc:identifier>DOI 10.1038/s41598-026-55561-2</dc:identifier>\n        <bib:pages>24588</bib:pages>\n        <z:citationKey>ahmadpanahDistillingStructuralReasoning2026</z:citationKey>\n    </bib:Article>", "zotero_rdf_journal": "    <bib:Journal rdf:about=\"urn:issn:2045-2322:vol:16:issue:1\">\n        <prism:volume>16</prism:volume>\n        <dc:title>Scientific Reports</dc:title>\n        <prism:number>1</prism:number>\n        <dc:identifier>ISSN 2045-2322</dc:identifier>\n    </bib:Journal>"}, {"title": "Combining reference genomes into a pangenome graph improves accuracy and reduces bias", "journal": "Nature Biotechnology", "family": "Nature Portfolio", "year": "2024", "doi": "10.1038/s41587-023-01828-2", "pmid": "", "url": "https://doi.org/10.1038/s41587-023-01828-2", "doi_url": "https://doi.org/10.1038/s41587-023-01828-2", "volume": "42", "issue": "4", "start_page": "580", "end_page": "581", "issn": "1087-0156", "authors": [], "abstract": "", "type": "journal-article", "score": 23.018538, "source_query": "Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption and improves agent task reasoning accuracy", "source_catalog": "Crossref", "author_metadata_status": "incomplete", "author_warnings": ["No structured author list was supplied by the metadata source."], "citation_marker": "(Unknown author et al., 2024)", "support_grade": "metadata-only candidate", "screening_note": "Inspect abstract/publisher page before citing this paper as support.", "enw_record": "%0 Journal Article\n%T Combining reference genomes into a pangenome graph improves accuracy and reduces bias\n%J Nature Biotechnology\n%V 42\n%N 4\n%P 580-581\n%D 2024\n%@ 1087-0156\n%R 10.1038/s41587-023-01828-2\n%U https://doi.org/10.1038/s41587-023-01828-2", "ris_record": "TY  - JOUR\nTI  - Combining reference genomes into a pangenome graph improves accuracy and reduces bias\nT2  - Nature Biotechnology\nJO  - Nature Biotechnology\nPY  - 2024\nY1  - 2024/04/01\nVL  - 42\nIS  - 4\nSP  - 580\nEP  - 581\nDO  - 10.1038/s41587-023-01828-2\nUR  - https://doi.org/10.1038/s41587-023-01828-2\nSN  - 1087-0156\nN1  - Author metadata warning: No structured author list was supplied by the metadata source.\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -", "journal_resource": "urn:issn:1087-0156:vol:42:issue:4", "zotero_rdf_article": "    <bib:Article rdf:about=\"https://doi.org/10.1038/s41587-023-01828-2\">\n        <z:itemType>journalArticle</z:itemType>\n        <dcterms:isPartOf rdf:resource=\"urn:issn:1087-0156:vol:42:issue:4\"/>\n        <dc:title>Combining reference genomes into a pangenome graph improves accuracy and reduces bias</dc:title>\n        <dc:date>2024-04-01</dc:date>\n        <z:libraryCatalog>Crossref</z:libraryCatalog>\n        <dc:identifier>\n            <dcterms:URI>\n                <rdf:value>https://doi.org/10.1038/s41587-023-01828-2</rdf:value>\n            </dcterms:URI>\n        </dc:identifier>\n        <dc:identifier>DOI 10.1038/s41587-023-01828-2</dc:identifier>\n        <bib:pages>580-581</bib:pages>\n        <z:citationKey>unknown-authorCombiningReferenceGenomes2024</z:citationKey>\n    </bib:Article>", "zotero_rdf_journal": "    <bib:Journal rdf:about=\"urn:issn:1087-0156:vol:42:issue:4\">\n        <prism:volume>42</prism:volume>\n        <dc:title>Nature Biotechnology</dc:title>\n        <prism:number>4</prism:number>\n        <dc:identifier>ISSN 1087-0156</dc:identifier>\n    </bib:Journal>"}]}, {"id": "S005", "order": 5, "text": "Autonomous AI agents executing in open web environments are vulnerable to indirect prompt injection and adversarial manipulation, necessitating isolated sandboxing and local execution to protect user credentials.", "query": "Autonomous AI agents executing in open web environments are vulnerable to indirect prompt injection and adversarial manipulation necessitating isolated sandboxing and local execution to protect user", "suggestedInsertText": "", "references": []}, {"id": "S006", "order": 6, "text": "Recording verifiable execution logs and state mutations enables post-hoc auditability, transparency, and human trust in autonomous agent decision-making.", "query": "Recording verifiable execution logs and state mutations enables post-hoc auditability transparency and human trust in autonomous agent decision-making", "suggestedInsertText": "(Conti et al., 2026)", "references": [{"title": "Integrated μECoG–CMOS system enables high-density neural recording", "journal": "Nature Sensors", "family": "Nature Portfolio", "year": "2026", "doi": "10.1038/s44460-025-00020-0", "pmid": "", "url": "https://doi.org/10.1038/s44460-025-00020-0", "doi_url": "https://doi.org/10.1038/s44460-025-00020-0", "volume": "1", "issue": "1", "start_page": "7", "end_page": "7", "issn": "3059-4499", "authors": ["Conti, Silvia"], "abstract": "", "type": "journal-article", "score": 18.33506, "source_query": "Recording verifiable execution logs state mutations enables post-hoc", "source_catalog": "Crossref", "author_metadata_status": "complete", "author_warnings": [], "citation_marker": "(Conti et al., 2026)", "support_grade": "metadata-only candidate", "screening_note": "Inspect abstract/publisher page before citing this paper as support.", "enw_record": "%0 Journal Article\n%T Integrated μECoG–CMOS system enables high-density neural recording\n%A Conti, Silvia\n%J Nature Sensors\n%V 1\n%N 1\n%P 7-7\n%D 2026\n%@ 3059-4499\n%R 10.1038/s44460-025-00020-0\n%U https://doi.org/10.1038/s44460-025-00020-0", "ris_record": "TY  - JOUR\nTI  - Integrated μECoG–CMOS system enables high-density neural recording\nAU  - Conti, Silvia\nT2  - Nature Sensors\nJO  - Nature Sensors\nPY  - 2026\nY1  - 2026/01/15\nVL  - 1\nIS  - 1\nSP  - 7\nEP  - 7\nDO  - 10.1038/s44460-025-00020-0\nUR  - https://doi.org/10.1038/s44460-025-00020-0\nSN  - 3059-4499\nN1  - Metadata-only candidate. Inspect abstract or publisher page before citing as support.\nER  -", "journal_resource": "urn:issn:3059-4499:vol:1:issue:1", "zotero_rdf_article": "    <bib:Article rdf:about=\"https://doi.org/10.1038/s44460-025-00020-0\">\n        <z:itemType>journalArticle</z:itemType>\n        <dcterms:isPartOf rdf:resource=\"urn:issn:3059-4499:vol:1:issue:1\"/>\n        <bib:authors>\n            <rdf:Seq>\n                <rdf:li>\n                    <foaf:Person>\n                        <foaf:surname>Conti</foaf:surname>\n                        <foaf:givenName>Silvia</foaf:givenName>\n                    </foaf:Person>\n                </rdf:li>\n            </rdf:Seq>\n        </bib:authors>\n        <dc:title>Integrated μECoG–CMOS system enables high-density neural recording</dc:title>\n        <dc:date>2026-01-15</dc:date>\n        <z:libraryCatalog>Crossref</z:libraryCatalog>\n        <dc:identifier>\n            <dcterms:URI>\n                <rdf:value>https://doi.org/10.1038/s44460-025-00020-0</rdf:value>\n            </dcterms:URI>\n        </dc:identifier>\n        <dc:identifier>DOI 10.1038/s44460-025-00020-0</dc:identifier>\n        <bib:pages>7-7</bib:pages>\n        <z:citationKey>contiIntegratedEcogCmos2026</z:citationKey>\n    </bib:Article>", "zotero_rdf_journal": "    <bib:Journal rdf:about=\"urn:issn:3059-4499:vol:1:issue:1\">\n        <prism:volume>1</prism:volume>\n        <dc:title>Nature Sensors</dc:title>\n        <prism:number>1</prism:number>\n        <dc:identifier>ISSN 3059-4499</dc:identifier>\n    </bib:Journal>"}]}]}</script>
+  <script>
+    const data = JSON.parse(document.getElementById('citationData').textContent);
+    const modal = document.getElementById('summaryModal');
+    const closeSummary = document.getElementById('closeSummary');
+    const openSummary = document.getElementById('openSummary');
+    const yearFromInput = document.getElementById('yearFrom');
+    const yearToInput = document.getElementById('yearTo');
+    const queryFilterInput = document.getElementById('queryFilter');
+    const selectedOnlyInput = document.getElementById('selectedOnly');
+    const applyFiltersButton = document.getElementById('applyFilters');
+    const clearFiltersButton = document.getElementById('clearFilters');
+    const visibleCount = document.getElementById('visibleCount');
+    const selectedCount = document.getElementById('selectedCount');
+    const selectionList = document.getElementById('selectionList');
+    const selectionEmpty = document.getElementById('selectionEmpty');
+    const downloadSelected = document.getElementById('downloadSelected');
+    const downloadFormat = document.getElementById('downloadFormat');
+    const selectedMap = new Map();
+    let currentDownloadUrl = null;
+
+    downloadFormat.value = data.defaultExportFormat || 'ris';
+
+    function showModal() {
+      if (modal) {
+        modal.classList.remove('is-hidden');
+        modal.setAttribute('aria-hidden', 'false');
+      }
+    }
+    function hideModal() {
+      if (modal) {
+        modal.classList.add('is-hidden');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+    }
+    window.addEventListener('DOMContentLoaded', showModal);
+    openSummary.addEventListener('click', showModal);
+    closeSummary.addEventListener('click', hideModal);
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        hideModal();
+      }
+    });
+
+    function revokeDownloadUrl() {
+      if (currentDownloadUrl) {
+        URL.revokeObjectURL(currentDownloadUrl);
+        currentDownloadUrl = null;
+      }
+    }
+
+    function selectedItems() {
+      return Array.from(selectedMap.values());
+    }
+
+    function exportItems() {
+      const items = selectedItems();
+      return items.length ? items : (data.references || []);
+    }
+
+    function buildEnw(items) {
+      return items.map((item) => item.enw_record).join('\n\n');
+    }
+
+    function buildRis(items) {
+      return items.map((item) => item.ris_record).join('\n\n');
+    }
+
+    function buildZoteroRdf(items) {
+      const journals = new Map();
+      const articles = [];
+      for (const item of items) {
+        if (item.zotero_rdf_article) {
+          articles.push(item.zotero_rdf_article);
+        }
+        if (item.journal_resource && item.zotero_rdf_journal && !journals.has(item.journal_resource)) {
+          journals.set(item.journal_resource, item.zotero_rdf_journal);
+        }
+      }
+      const header = [
+        '<rdf:RDF',
+        ' xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"',
+        ' xmlns:z="http://www.zotero.org/namespaces/export#"',
+        ' xmlns:dcterms="http://purl.org/dc/terms/"',
+        ' xmlns:bib="http://purl.org/net/biblio#"',
+        ' xmlns:foaf="http://xmlns.com/foaf/0.1/"',
+        ' xmlns:dc="http://purl.org/dc/elements/1.1/"',
+        ' xmlns:prism="http://prismstandard.org/namespaces/1.2/basic/"',
+        '>',
+      ].join('');
+      return [header, ...articles, ...journals.values(), '</rdf:RDF>'].join('\n');
+    }
+
+    function exportFileName(format, hasSelection) {
+      const base = hasSelection ? 'selected-references' : 'all-references';
+      if (format === 'ris') return `${base}.ris`;
+      if (format === 'zotero-rdf') return `${base}.rdf`;
+      return `${base}.enw`;
+    }
+
+    function updateDownloadLink() {
+      const items = exportItems();
+      const format = downloadFormat.value || 'enw';
+      const hasSelection = selectedItems().length > 0;
+      let content = '';
+      if (format === 'ris') {
+        content = buildRis(items);
+      } else if (format === 'zotero-rdf') {
+        content = buildZoteroRdf(items);
+      } else {
+        content = buildEnw(items);
+      }
+      revokeDownloadUrl();
+      currentDownloadUrl = URL.createObjectURL(new Blob([content], { type: 'text/plain;charset=utf-8' }));
+      downloadSelected.href = currentDownloadUrl;
+      downloadSelected.download = exportFileName(format, hasSelection);
+    }
+
+    function updateSelectedPanel() {
+      selectionList.innerHTML = '';
+      const items = selectedItems();
+      selectedCount.textContent = String(items.length);
+      if (!items.length) {
+        selectionEmpty.classList.remove('hidden');
+      } else {
+        selectionEmpty.classList.add('hidden');
+      }
+      for (const item of items) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'selection-item';
+        wrapper.innerHTML = `<h4>${item.title}</h4><p>${item.journal} · ${item.year || 'n.d.'}</p>`;
+        selectionList.appendChild(wrapper);
+      }
+      updateDownloadLink();
+    }
+
+    function yearPass(year) {
+      const fromYear = Number(yearFromInput.value || 0);
+      const toYear = Number(yearToInput.value || 0);
+      const y = Number(year || 0);
+      if (fromYear && (!y || y < fromYear)) return false;
+      if (toYear && (!y || y > toYear)) return false;
+      return true;
+    }
+
+    function queryPass(text) {
+      const needle = queryFilterInput.value.trim().toLowerCase();
+      if (!needle) return true;
+      return text.toLowerCase().includes(needle);
+    }
+
+    function applyFilters() {
+      let totalVisible = 0;
+      document.querySelectorAll('.segment-card').forEach((card) => {
+        let visibleRefs = 0;
+        card.querySelectorAll('.reference').forEach((ref) => {
+          const title = ref.dataset.title || '';
+          const journal = ref.dataset.journal || '';
+          const doi = ref.dataset.doi || '';
+          const authors = ref.dataset.authors || '';
+          const segmentText = ref.dataset.segment || '';
+          const year = ref.dataset.year || '';
+          const key = ref.dataset.key || '';
+          const searchText = `${title} ${journal} ${doi} ${authors} ${segmentText}`;
+          const matches = yearPass(year) && queryPass(searchText) && (!selectedOnlyInput.checked || selectedMap.has(key));
+          ref.classList.toggle('hidden', !matches);
+          if (matches) visibleRefs += 1;
+        });
+        const noRefsMessage = card.querySelector('.empty');
+        if (noRefsMessage) {
+          const matches = !selectedOnlyInput.checked && queryPass(card.dataset.segment || '');
+          noRefsMessage.classList.toggle('hidden', !matches);
+          card.classList.toggle('hidden', !matches);
+          if (matches) totalVisible += 1;
+          return;
+        }
+        card.classList.toggle('hidden', visibleRefs === 0);
+        totalVisible += visibleRefs;
+      });
+      visibleCount.textContent = String(totalVisible);
+    }
+
+    document.querySelectorAll('.reference').forEach((ref) => {
+      const checkbox = ref.querySelector('input[type="checkbox"]');
+      checkbox.addEventListener('change', () => {
+        const key = ref.dataset.key;
+        const record = JSON.parse(ref.dataset.record);
+        if (checkbox.checked) {
+          selectedMap.set(key, record);
+        } else {
+          selectedMap.delete(key);
+        }
+        updateSelectedPanel();
+        applyFilters();
+      });
+    });
+
+    applyFiltersButton.addEventListener('click', applyFilters);
+    downloadFormat.addEventListener('change', updateDownloadLink);
+    clearFiltersButton.addEventListener('click', () => {
+      yearFromInput.value = '';
+      yearToInput.value = '';
+      queryFilterInput.value = '';
+      selectedOnlyInput.checked = false;
+      applyFilters();
+    });
+    queryFilterInput.addEventListener('input', applyFilters);
+    selectedOnlyInput.addEventListener('change', applyFilters);
+    yearFromInput.addEventListener('change', applyFilters);
+    yearToInput.addEventListener('change', applyFilters);
+    updateSelectedPanel();
+    applyFilters();
+  </script>
+</body>
+</html>

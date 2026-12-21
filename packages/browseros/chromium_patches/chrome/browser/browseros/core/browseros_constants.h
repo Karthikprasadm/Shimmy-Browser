@@ -68,7 +68,7 @@ index 0000000000000..e7b9a3a608cde
 +};
 +
 +inline constexpr BrowserOSExtensionInfo kBrowserOSExtensions[] = {
-+    {kAgentExtensionId, false, false, BrowserOSExtensionProduct::kBrowserOS},
++    {kAgentExtensionId, false, false, BrowserOSExtensionProduct::kAll},
 +    {kBugReporterExtensionId, true, false, BrowserOSExtensionProduct::kAll},
 +    {kBrowserClawExtensionId, false, false,
 +     BrowserOSExtensionProduct::kBrowserClaw},

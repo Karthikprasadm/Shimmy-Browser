@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Slotted Content and Projected Nodes Testbed</title>
+</head>
+<body>
+    <h1>Slotted Content Testbed</h1>
+    <p>Testing interaction with light DOM nodes projected into custom element shadow slots.</p>
+
+    <custom-card>
+        <span slot="title">Projected Card Title</span>
+        <div slot="body">
+            <p>This paragraph is in Light DOM but projected inside the shadow slot.</p>
+            <input id="slotted-input" type="text" placeholder="Slotted Username" />
+            <button id="slotted-button" onclick="document.getElementById('slotted-status').innerText = 'SLOTTED_CLICKED'">
+                Confirm Slotted Action
+            </button>
+            <div id="slotted-status">Pending</div>
+        </div>
+    </custom-card>
+
+    <script>
+        class CustomCard extends HTMLElement {
+            constructor() {
+                super();
+                this.attachShadow({ mode: 'open' });
+                this.shadowRoot.innerHTML = `
+                    <style>
+                        .card { border: 2px solid #6366f1; border-radius: 8px; padding: 16px; margin: 10px; }
+                        .card-header { font-weight: bold; font-size: 1.2em; border-bottom: 1px solid #e0e7ff; padding-bottom: 8px; }
+                        .card-body { padding: 12px 0; }
+                    </style>
+                    <div class="card">
+                        <div class="card-header"><slot name="title">Default Title</slot></div>
+                        <div class="card-body"><slot name="body"></slot></div>
+                        <div class="card-footer">
+                            <button id="shadow-footer-btn" onclick="this.innerText='INTERNAL_CLICKED'">Internal Shadow Button</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+        customElements.define('custom-card', CustomCard);
+    </script>
+</body>
+</html>

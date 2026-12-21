@@ -1,19 +1,19 @@
-# Contributing to BrowserOS neo and BrowserOS
+# Contributing to Shimmy-Browser
 
 Thanks for being here. Whether you are fixing a bug, building a feature, improving docs, or just poking around, we are glad to have you.
 
-Both browsers ship from this one repo, and there are four places you can work. Pick the one that matches what you want to change.
+Shimmy-Browser provides an agent-native secondary browser architecture, and there are four primary areas you can work on. Pick the one that matches what you want to change.
 
 ## Pick your path
 
 | Path | You would work on | Stack | Cost to set up |
 |---|---|---|---|
-| **[BrowserOS neo](packages/browseros-agent/CONTRIBUTING.md)** | The cockpit new tab, the MCP surface agents connect to, session replay | TypeScript, React, Rust | ~15 minutes |
-| **[BrowserOS](packages/browseros-agent/CONTRIBUTING.BrowserOS.md)** | The side panel chat, the agent loop, scheduled tasks, settings | TypeScript, React, Bun | ~15 minutes |
-| **CLI** | Driving BrowserOS from a terminal or a coding agent | Go | ~5 minutes |
-| **Browser** | Chromium patches, the build system, platform features | C++, Python | ~100GB disk, hours |
+| **[Shimmy Cockpit](packages/browseros-agent/CONTRIBUTING.md)** | The cockpit new tab, the MCP surface agents connect to, session replay | TypeScript, React, Rust | ~15 minutes |
+| **[Shimmy Agent](packages/browseros-agent/CONTRIBUTING.BrowserOS.md)** | The side panel chat, the agent loop, scheduled tasks, settings | TypeScript, React, Bun | ~15 minutes |
+| **CLI** | Driving Shimmy from a terminal or a coding agent | Go | ~5 minutes |
+| **Browser Engine** | Chromium patches, the build system, platform features | C++, Python | ~100GB disk, hours |
 
-Most contributors start with BrowserOS neo or BrowserOS. Both live in `packages/browseros-agent` and share one toolchain, so setting up for one gets you most of the way to the other.
+Most contributors start with Shimmy Cockpit or Shimmy Agent. Both live in `packages/browseros-agent` and share one toolchain, so setting up for one gets you most of the way to the other.
 
 ## Before you start
 

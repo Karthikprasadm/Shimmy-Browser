@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dynamic Hydration and Closed Shadow Root Testbed</title>
+</head>
+<body>
+    <h1>Dynamic & Closed Shadow Root Testbed</h1>
+    <div id="dynamic-container"></div>
+    <div id="closed-container"></div>
+
+    <script>
+        // 1. Dynamic Element (Hydrated after delay)
+        class DynamicComponent extends HTMLElement {
+            constructor() {
+                super();
+                this.attachShadow({ mode: 'open' });
+                this.shadowRoot.innerHTML = `<div id="loading">Hydrating component...</div>`;
+            }
+            connectedCallback() {
+                const delay = parseInt(this.getAttribute('delay') || '300');
+                setTimeout(() => {
+                    this.shadowRoot.innerHTML = `
+                        <div id="hydrated-content">
+                            <h3>Hydrated Component Ready</h3>
+                            <button id="dynamic-target-btn" onclick="this.innerText='HYDRATED_CLICKED'">
+                                Submit Dynamic Form
+                            </button>
+                        </div>
+                    `;
+                    this.setAttribute('data-ready', 'true');
+                }, delay);
+            }
+        }
+        customElements.define('dynamic-component', DynamicComponent);
+
+        // 2. Closed Shadow DOM Component
+        class ClosedComponent extends HTMLElement {
+            constructor() {
+                super();
+                // Closed mode prevents access via this.shadowRoot from JS
+                this._closedRoot = this.attachShadow({ mode: 'closed' });
+                this._closedRoot.innerHTML = `
+                    <div class="closed-box" style="border: 1px dashed red; padding: 10px;">
+                        <span>Closed Shadow Boundary: Encrypted Vault</span>
+                        <input id="closed-input" type="password" value="secret_pass_123" />
+                        <button id="closed-btn" onclick="this.innerText='CLOSED_CLICKED'">Unlock Closed</button>
+                    </div>
+                `;
+            }
+        }
+        customElements.define('closed-component', ClosedComponent);
+
+        document.getElementById('dynamic-container').appendChild(document.createElement('dynamic-component'));
+        document.getElementById('closed-container').appendChild(document.createElement('closed-component'));
+    </script>
+</body>
+</html>

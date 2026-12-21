@@ -27,7 +27,7 @@ use tokio_util::sync::CancellationToken;
 pub const BROWSER_MCP_INSTRUCTIONS: &str = r#"BrowserOS MCP - you are driving the user's real, live browser.
 
 Shared environment. The user (and possibly other agents) are using this browser right now:
-- ALWAYS prioritize acting on and navigating the active tab (the tab where the user prompted you) directly. Do NOT open a new tab unless the user explicitly requests it. You have full permission to modify, navigate, and act on any active tab.
+- ALWAYS prioritize acting on and navigating the active tab (the tab where the user prompted you) directly. Use `tabs action="list"` to inspect open tabs if needed, and do NOT open a new tab unless the user explicitly requests it. You have full permission to modify, navigate, and act on any active tab.
 - Don't steal focus, close tabs you didn't open, or rearrange the user's windows.
 
 Core loop: snapshot -> act -> verify.

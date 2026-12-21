@@ -12,6 +12,8 @@ import pc from 'picocolors'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..')
 const AGENT_ENV = join(ROOT, 'apps/app/.env.development')
+const DEFAULT_EXTENSION_ID =
+  process.env.BROWSEROS_EXTENSION_ID || 'bflpfmnmnokmjhmgnolecpppdbdophmk'
 
 const TAG = {
   agent: pc.magenta,
@@ -60,7 +62,20 @@ async function navigateBrowser(port: number, url: string): Promise<boolean> {
 
     return new Promise((resolve) => {
       const ws = new WebSocket(pageTarget.webSocketDebuggerUrl!)
-      let step = 1
+      const timeout = setTimeout(() => {
+        try {
+          ws.close()
+        } catch {}
+        resolve(false)
+      }, 10000)
+
+      const finish = (result: boolean) => {
+        clearTimeout(timeout)
+        try {
+          ws.close()
+        } catch {}
+        resolve(result)
+      }
 
       ws.onopen = () => {
         // First navigate to chrome://extensions to ensure developer mode is activated
@@ -73,10 +88,11 @@ async function navigateBrowser(port: number, url: string): Promise<boolean> {
         )
       }
 
-      ws.onmessage = () => {
-        if (step === 1) {
-          step = 2
-          setTimeout(() => {
+      ws.onmessage = (event) => {
+        try {
+          const msg = JSON.parse(String(event.data)) as { id?: number }
+          if (msg.id === 1) {
+            // Once navigated, evaluate script that polls for and toggles developer mode
             ws.send(
               JSON.stringify({
                 id: 2,
@@ -88,23 +104,29 @@ async function navigateBrowser(port: number, url: string): Promise<boolean> {
                         if (typeof chrome !== 'undefined' && chrome.developerPrivate) {
                           await chrome.developerPrivate.updateProfileConfiguration({ inDeveloperMode: true });
                         }
-                        const manager = document.querySelector('extensions-manager');
-                        const toolbar = manager?.shadowRoot?.querySelector('extensions-toolbar');
-                        const devModeToggle = toolbar?.shadowRoot?.querySelector('#devMode');
-                        if (devModeToggle && !devModeToggle.checked) {
-                          devModeToggle.click();
+                        const start = Date.now();
+                        while (Date.now() - start < 3000) {
+                          const manager = document.querySelector('extensions-manager');
+                          const toolbar = manager?.shadowRoot?.querySelector('extensions-toolbar');
+                          const devModeToggle = toolbar?.shadowRoot?.querySelector('#devMode');
+                          if (devModeToggle) {
+                            if (!devModeToggle.checked) {
+                              devModeToggle.click();
+                            }
+                            return true;
+                          }
+                          await new Promise((r) => setTimeout(r, 50));
                         }
                       } catch {}
+                      return false;
                     })()
                   `,
                   awaitPromise: true,
                 },
               }),
             )
-          }, 400)
-        } else if (step === 2) {
-          step = 3
-          setTimeout(() => {
+          } else if (msg.id === 2) {
+            // After developer mode is enabled, navigate to the target extension url
             ws.send(
               JSON.stringify({
                 id: 3,
@@ -112,16 +134,15 @@ async function navigateBrowser(port: number, url: string): Promise<boolean> {
                 params: { url },
               }),
             )
-          }, 300)
-        } else if (step === 3) {
-          setTimeout(() => {
-            ws.close()
-            resolve(true)
-          }, 500)
+          } else if (msg.id === 3) {
+            finish(true)
+          }
+        } catch {
+          finish(false)
         }
       }
 
-      ws.onerror = () => resolve(false)
+      ws.onerror = () => finish(false)
     })
   } catch {
     return false
@@ -129,25 +150,23 @@ async function navigateBrowser(port: number, url: string): Promise<boolean> {
 }
 
 async function main(): Promise<void> {
-  if (process.platform === 'win32') {
-    log('info', 'Cleaning up any dangling custom Chromium processes…')
-    try {
-      const { execSync } = await import('node:child_process')
-      execSync(
-        'powershell -Command "Get-Process -Name chrome -ErrorAction SilentlyContinue | Where-Object { $_.Path -like \'*AppData\\Local\\Chromium*\' } | Stop-Process -Force"',
-      )
-    } catch {}
-  }
-
   const stackEnv = loadStackEnv()
   const cdpPort = Number(stackEnv.BROWSEROS_CDP_PORT) || 9333
   const serverPort = Number(stackEnv.BROWSEROS_SERVER_PORT) || 9111
 
   if (process.platform === 'win32') {
+    log('info', 'Cleaning up any dangling custom Chromium processes…')
     try {
       const { execSync } = await import('node:child_process')
       execSync(
-        `powershell -Command "Get-NetTCPConnection -LocalPort ${cdpPort}, ${serverPort} -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }"`,
+        `powershell -Command "Get-CimInstance Win32_Process -Filter \\"Name = 'chrome.exe'\\" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -and ($_.CommandLine -like '*--browseros-product=*' -or $_.CommandLine -like '*--remote-debugging-port=${cdpPort}*') } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"`,
+      )
+    } catch {}
+
+    try {
+      const { execSync } = await import('node:child_process')
+      execSync(
+        `powershell -Command "Get-NetTCPConnection -LocalPort ${cdpPort}, ${serverPort} -ErrorAction SilentlyContinue | ForEach-Object { Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue } | Where-Object { $_ -and ($_.ProcessName -match '^(bun|node|chrome)$') } | Stop-Process -Force -ErrorAction SilentlyContinue"`,
       )
     } catch {}
   }
@@ -205,7 +224,9 @@ async function main(): Promise<void> {
   const browserBinary = stackEnv.BROWSEROS_BINARY || 'chrome'
   const label = 'shimmy'
   const key = createHash('sha256').update(ROOT).digest('hex').slice(0, 8)
-  const browserProfile = join(tmpdir(), `browseros-dev-${label}-${key}-custom`)
+  const browserProfile =
+    stackEnv.BROWSEROS_USER_DATA_DIR ||
+    join(tmpdir(), `browseros-dev-${label}-${key}-custom`)
   mkdirSync(browserProfile, { recursive: true })
 
   const extensionPath =
@@ -252,7 +273,7 @@ async function main(): Promise<void> {
     log('info', 'Navigating app window to extension page…')
     await navigateBrowser(
       cdpPort,
-      'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk/app.html',
+      `chrome-extension://${DEFAULT_EXTENSION_ID}/app.html`,
     )
   } else {
     log('server', pc.yellow('CDP not responding; starting server anyway'))

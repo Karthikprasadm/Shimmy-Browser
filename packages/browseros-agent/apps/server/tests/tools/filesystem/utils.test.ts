@@ -371,6 +371,15 @@ describe('filesystem path boundaries', () => {
     )
   })
 
+  it('rejects non-existent file paths gracefully', async () => {
+    const outputDir = await getToolOutputDir()
+    const nonExistentPath = join(outputDir, 'does-not-exist.md')
+
+    await expect(
+      resolveBrowserToolOutputPath(nonExistentPath),
+    ).rejects.toThrow('Path does not exist or is outside BrowserOS tool output.')
+  })
+
   it('rejects sibling BrowserOS state paths outside the output directory', async () => {
     const outputDir = await getToolOutputDir()
     const siblingPath = join(outputDir, '..', 'config.json')

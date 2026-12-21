@@ -69,7 +69,7 @@ describe('MCPSettingsPage', () => {
   it('mounts the permanent BrowserClaw banner between the server header and integrations', () => {
     const html = renderToStaticMarkup(createElement(MCPSettingsPage))
 
-    expect(html).toContain('For better MCP support, use BrowserOS neo')
+    expect(html).toContain('For better MCP support, use Shimmy')
 
     // Pin the stub positions first: a missing stub would return -1 and turn the
     // ordering bounds below into assertions that are trivially true.

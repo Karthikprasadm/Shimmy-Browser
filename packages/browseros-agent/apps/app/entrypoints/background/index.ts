@@ -88,28 +88,45 @@ function shouldResetAppTabToHomeOnStartup(url?: string): boolean {
   return true
 }
 
-/** Tabs opened via + / Ctrl+T (child of another tab) or initial about:blank — must not be auto-closed. */
-function isLikelyUserInitiatedBlankOrChildTab(tab: chrome.tabs.Tab): boolean {
-  if (tab.openerTabId != null) return true
-  const url = tab.url ?? tab.pendingUrl ?? ''
-  if (
-    url === 'about:blank' ||
-    url === '' ||
-    url.startsWith('chrome://newtab') ||
-    url.startsWith('chrome://new-tab-page') ||
-    url.startsWith('chrome-search://') ||
-    url.startsWith('https://www.google.com/_/chrome/newtab')
-  ) {
-    return true
-  }
-  return false
+/** Identifies default/generic browser new-tab URLs that should show Shimmy home instead. */
+function isGenericNewTabUrl(url?: string): boolean {
+  if (!url) return false
+  const trimmed = url.trim()
+  return (
+    trimmed === 'chrome://newtab' ||
+    trimmed === 'chrome://newtab/' ||
+    trimmed.startsWith('chrome://newtab/') ||
+    trimmed.startsWith('chrome://new-tab-page') ||
+    trimmed.startsWith('chrome-search://') ||
+    trimmed.startsWith('https://www.google.com/_/chrome/newtab') ||
+    trimmed.startsWith(BROWSEROS_INTERNAL_URL_PREFIX)
+  )
 }
 
-async function enforceSingleBrowserOSHomeTab(options?: {
-  /** When false, do not steal focus (e.g. user opened a new tab with +). */
-  activatePreferred?: boolean
-}) {
-  const activatePreferred = options?.activatePreferred ?? true
+/** Redirects any newly opened generic/blank tab to the Shimmy home dashboard. */
+async function redirectTabToShimmyHomeIfNeeded(
+  tabId: number,
+  url?: string,
+  pendingUrl?: string,
+  openerTabId?: number,
+) {
+  if (isBrowserOSAppUrl(url) || isBrowserOSAppUrl(pendingUrl)) return
+
+  // Preserve child popups with an opener that are specifically about:blank (e.g. script popups)
+  if (openerTabId != null && url === 'about:blank' && !pendingUrl) {
+    return
+  }
+
+  const candidate = (pendingUrl || url || '').trim()
+  if (
+    isGenericNewTabUrl(candidate) ||
+    ((candidate === '' || candidate === 'about:blank') && openerTabId == null)
+  ) {
+    await chrome.tabs.update(tabId, { url: BROWSEROS_HOME_URL }).catch(() => null)
+  }
+}
+
+async function ensureShimmyHomeTabOnStartup() {
   const shouldOpenHome = await openBrowserOSHomeOnStartupStorage.getValue()
   if (!shouldOpenHome) return
 
@@ -117,15 +134,15 @@ async function enforceSingleBrowserOSHomeTab(options?: {
   const browserOSTabs = allTabs.filter((tab) => isBrowserOSAppUrl(tab.url))
 
   if (browserOSTabs.length === 0) {
-    const replaceableTab = allTabs.find((tab) =>
-      shouldReplaceWithBrowserOSHome(tab.url),
+    const replaceableTab = allTabs.find(
+      (tab) => isGenericNewTabUrl(tab.url) || tab.url === 'about:blank',
     )
     if (replaceableTab?.id) {
       await chrome.tabs.update(replaceableTab.id, {
         url: BROWSEROS_HOME_URL,
-        active: activatePreferred,
+        active: true,
       })
-      if (activatePreferred && replaceableTab.windowId !== undefined) {
+      if (replaceableTab.windowId !== undefined) {
         await chrome.windows
           .update(replaceableTab.windowId, { focused: true })
           .catch(() => null)
@@ -134,7 +151,7 @@ async function enforceSingleBrowserOSHomeTab(options?: {
     }
     await chrome.tabs.create({
       url: BROWSEROS_HOME_URL,
-      active: activatePreferred,
+      active: true,
     })
     return
   }
@@ -142,23 +159,7 @@ async function enforceSingleBrowserOSHomeTab(options?: {
   let preferredTab =
     browserOSTabs.find((tab) => isBrowserOSHomeUrl(tab.url)) ?? browserOSTabs[0]
 
-  // If only onboarding is open, convert it to home so startup always lands on main UI.
   if (isBrowserOSOnboardingUrl(preferredTab.url) && preferredTab.id) {
-    await chrome.tabs
-      .update(preferredTab.id, {
-        url: BROWSEROS_HOME_URL,
-        active: activatePreferred,
-      })
-      .catch(() => null)
-    preferredTab = { ...preferredTab, url: BROWSEROS_HOME_URL }
-  }
-
-  // Session restore can leave the active tab on workflows/settings/etc. with no #/home tab.
-  if (
-    activatePreferred &&
-    preferredTab.id &&
-    shouldResetAppTabToHomeOnStartup(preferredTab.url)
-  ) {
     await chrome.tabs
       .update(preferredTab.id, {
         url: BROWSEROS_HOME_URL,
@@ -168,32 +169,16 @@ async function enforceSingleBrowserOSHomeTab(options?: {
     preferredTab = { ...preferredTab, url: BROWSEROS_HOME_URL }
   }
 
-  if (activatePreferred && preferredTab.id) {
+  if (
+    preferredTab.id &&
+    shouldResetAppTabToHomeOnStartup(preferredTab.url)
+  ) {
     await chrome.tabs
-      .update(preferredTab.id, { active: true })
+      .update(preferredTab.id, {
+        url: BROWSEROS_HOME_URL,
+        active: true,
+      })
       .catch(() => null)
-  }
-  if (activatePreferred && preferredTab.windowId !== undefined) {
-    await chrome.windows
-      .update(preferredTab.windowId, { focused: true })
-      .catch(() => null)
-  }
-
-  const redundantTabs = allTabs
-    .filter((tab) => {
-      if (isLikelyUserInitiatedBlankOrChildTab(tab)) return false
-      if (shouldReplaceWithBrowserOSHome(tab.url)) return true
-      return (
-        isBrowserOSOnboardingUrl(tab.url) &&
-        tab.id !== undefined &&
-        tab.id !== preferredTab.id
-      )
-    })
-    .map((tab) => tab.id)
-    .filter((tabId): tabId is number => typeof tabId === 'number')
-
-  if (redundantTabs.length > 0) {
-    await chrome.tabs.remove(redundantTabs).catch(() => null)
   }
 }
 
@@ -270,18 +255,33 @@ export default defineBackground(() => {
     if (tab.id !== undefined) preparePanel(tab.id)
   })
 
-  // Initialize adblocker using local filter rules
+  // Initialize adblocker using precompiled binary rules (fallback to text parser if missing)
   try {
-    fetch(chrome.runtime.getURL('easylist.txt'))
-      .then((r) => r.text())
-      .then((text) => {
+    fetch(chrome.runtime.getURL('easylist.bin'))
+      .then((r) => {
+        if (!r.ok) throw new Error('Binary rules unavailable')
+        return r.arrayBuffer()
+      })
+      .then((buffer) => {
         try {
-          const blocker = WebExtensionBlocker.parse(text)
+          const blocker = WebExtensionBlocker.deserialize(new Uint8Array(buffer))
           // biome-ignore lint/suspicious/noExplicitAny: compatibility
           blocker.enableBlockingInBrowser(chrome as any)
         } catch {}
       })
-      .catch(() => null)
+      .catch(() => {
+        // Fallback to text parsing
+        fetch(chrome.runtime.getURL('easylist.txt'))
+          .then((r) => r.text())
+          .then((text) => {
+            try {
+              const blocker = WebExtensionBlocker.parse(text)
+              // biome-ignore lint/suspicious/noExplicitAny: compatibility
+              blocker.enableBlockingInBrowser(chrome as any)
+            } catch {}
+          })
+          .catch(() => null)
+      })
   } catch {}
 
   Capabilities.initialize().catch(() => null)
@@ -374,59 +374,59 @@ export default defineBackground(() => {
 
   chrome.runtime.onStartup.addListener(async () => {
     await normalizeStaleOnboardingTabs().catch(() => null)
-    await enforceSingleBrowserOSHomeTab().catch(() => null)
+    await ensureShimmyHomeTabOnStartup().catch(() => null)
     setTimeout(() => {
       normalizeStaleOnboardingTabs().catch(() => null)
-      enforceSingleBrowserOSHomeTab().catch(() => null)
+      ensureShimmyHomeTabOnStartup().catch(() => null)
     }, 800)
     setTimeout(() => {
       normalizeStaleOnboardingTabs().catch(() => null)
-      enforceSingleBrowserOSHomeTab().catch(() => null)
+      ensureShimmyHomeTabOnStartup().catch(() => null)
     }, 1800)
   })
 
-  const closeRedundantNewTabIfNeeded = async (tabId: number) => {
-    const shouldOpenHome = await openBrowserOSHomeOnStartupStorage.getValue()
-    if (!shouldOpenHome) return
+  // Whenever a new tab is created, ensure generic new tabs / blank pages open Shimmy home
+  chrome.tabs.onCreated.addListener((tab) => {
+    if (!tab.id) return
+    const tabId = tab.id
+    void redirectTabToShimmyHomeIfNeeded(
+      tabId,
+      tab.url,
+      tab.pendingUrl,
+      tab.openerTabId,
+    )
+    redirectOnboardingToHomeIfCompleted(tabId, tab.url).catch(() => null)
+  })
 
-    const currentTab = await chrome.tabs.get(tabId).catch(() => null)
-    if (
-      !currentTab ||
-      isLikelyUserInitiatedBlankOrChildTab(currentTab) ||
-      !shouldReplaceWithBrowserOSHome(currentTab.url)
-    ) {
+  chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+    const urlToCheck = changeInfo.url || tab.pendingUrl
+    if (urlToCheck && isGenericNewTabUrl(urlToCheck)) {
+      void redirectTabToShimmyHomeIfNeeded(
+        tabId,
+        urlToCheck,
+        tab.pendingUrl,
+        tab.openerTabId,
+      )
       return
     }
 
-    const allTabs = await chrome.tabs.query({})
-    const hasBrowserOSHome = allTabs.some((tab) => isBrowserOSAppUrl(tab.url))
-    if (hasBrowserOSHome) {
-      await chrome.tabs.remove(tabId).catch(() => null)
+    if (
+      changeInfo.status === 'complete' &&
+      tab.url &&
+      isGenericNewTabUrl(tab.url)
+    ) {
+      void redirectTabToShimmyHomeIfNeeded(
+        tabId,
+        tab.url,
+        tab.pendingUrl,
+        tab.openerTabId,
+      )
+      return
     }
-  }
 
-  // If BrowserOS home is already open, auto-close extra blank/new-tab pages.
-  chrome.tabs.onCreated.addListener((tab) => {
-    if (!tab.id) return
-    setTimeout(() => {
-      redirectOnboardingToHomeIfCompleted(tab.id as number, tab.url).catch(
-        () => null,
-      )
-      closeRedundantNewTabIfNeeded(tab.id as number).catch(() => null)
-      enforceSingleBrowserOSHomeTab({ activatePreferred: false }).catch(
-        () => null,
-      )
-    }, 300)
-  })
-
-  chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
     if (!changeInfo.url && changeInfo.status !== 'complete') return
     redirectOnboardingToHomeIfCompleted(tabId, changeInfo.url).catch(() => null)
     normalizeStaleOnboardingTabs().catch(() => null)
-    closeRedundantNewTabIfNeeded(tabId).catch(() => null)
-    enforceSingleBrowserOSHomeTab({ activatePreferred: false }).catch(
-      () => null,
-    )
   })
 
   onRuntimeMessage(RuntimeMessageType.getTabId, ({ sender }) => {

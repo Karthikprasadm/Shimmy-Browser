@@ -57,7 +57,7 @@ export function SkillDetail() {
 
       {isError ? (
         <Notice>
-          Could not load this task. Check that BrowserOS neo is running and try
+          Could not load this task. Check that Shimmy is running and try
           again.
         </Notice>
       ) : isLoading || !detail ? (

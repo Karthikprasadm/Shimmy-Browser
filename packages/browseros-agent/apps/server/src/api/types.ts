@@ -97,12 +97,21 @@ const OptionalAgentLLMConfigSchema = LLMConfigSchema.partial().extend({
   upstreamProvider: z.string().optional(),
 })
 
+const ACP_ONLY_PROVIDERS = new Set(['claude-code', 'codex', 'acp-custom'])
+
 const BrowserOsChatRequestSchema = OptionalAgentLLMConfigSchema.merge(
   ChatInputSchema,
 )
   .extend({
     target: BrowserOsAgentTargetSchema.partial({ providerId: true }).optional(),
   })
+  .refine(
+    (request) => !request.provider || !ACP_ONLY_PROVIDERS.has(request.provider),
+    {
+      message: 'ACP providers must use an ACP agent target',
+      path: ['provider'],
+    },
+  )
   .transform((request) => ({
     ...request,
     target: {

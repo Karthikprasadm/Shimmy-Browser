@@ -126,8 +126,8 @@ export const UsagePage: FC = () => {
                 Keep going with your own API keys
               </p>
               <p className="mt-1 text-muted-foreground text-xs leading-relaxed">
-                The BrowserOS provider is here to help you get started. We
-                recommend adding your own API keys to use BrowserOS without
+                The Shimmy provider is here to help you get started. We
+                recommend adding your own API keys to use Shimmy without
                 daily credit limits.
               </p>
             </div>

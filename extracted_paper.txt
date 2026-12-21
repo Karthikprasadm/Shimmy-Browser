@@ -1,0 +1,615 @@
+
+
+=== [PAGE 1] ===
+
+Shimmy: An AI-Based Browser
+Abstract—The volume of information available on the in-
+ternet has skyrocketed and is making it increasingly difficult
+to navigate the web as well as locate information successfully.
+Normal web browsers are primarily responsible for rendering
+web pages while the search engines mainly keyword-based.
+Thus, users filter, interpret and assemble information manually
+from various sources. The fast-growing application of Artificial
+Intelligence (AI) and Large Language Models (LLMs) provides
+us an opportunity to embed intelligent assistance right into
+browsing. This paper describes the development of Shimmy,
+a browser augmented by AI, which brings conversational AI,
+semantic search, page summarization, and context-aware infor-
+mation retrieval to traditional web browsing within a single
+interface. The browser proposed will help people interact with
+the web through natural language, thus decreasing the need for
+any external AI tools and disruption in the workflow. Shimmy
+enhances productivity and lightens the cognitive load of users
+who search the web by applying modern browser technology
+with AI-driven retrieval and reasoning capabilities. Shimmy is
+aimed at researchers, students, developers, and everyday users.
+The paper discusses the motivation, architecture, implementation,
+and potential applications of the proposed browser which is going
+to play an important role in intelligent web browsing.
+Index Terms—Artificial Intelligence, AI Browser, Large Lan-
+guage Models, Semantic Search, Information Retrieval, Natural
+Language Processing, Human–Computer Interaction, Intelligent
+Browsing, Web Browser
+I. INTRODUCTION
+The Internet has emerged as one of the most essential
+sources of data about education, research, software, com-
+munication, and decision-making. The continuous increase
+of online content has made information easier to access in
+comparison to other times. However, it also made it harder than
+ever to find, understand and organize relevant information.
+Ordinary web browsers serve the principal function of enabling
+users to access the web and navigate from website to website.
+While modern browsers offer features like tab management,
+bookmarks, history and integrated search, the user still has to
+interpret and process most of the information manually.
+AI and especially LLM have opened up the channel for
+improving user interaction with web content. Large language
+models (LLMs) can comprehend natural language, summarize
+information, answer questions, extract relevant content, and
+help users with complex tasks. In more cases than not, one
+finds AI assistants on applications or browser extensions.
+Often, context switching refers to when a user has to copy
+something from a web page, provide it to an AI, and return to
+the browser to continue with their web task. Wasteful lengths
+of time are spent performing this set of operations when the
+user is collecting a lot of information about a subject or when
+the necessary information is distributed over a number of WEB
+pages.
+The paper presents Shimmy which is an AI-powered web
+browser that promises to embed intelligent assistance within
+the browsing context. Shimmy give users ability to interact
+with web information in natural language while having tra-
+ditional web browsing capabilities. An apparatus that assists
+in contextual information extraction, webpage interpretation,
+summarization, and conversational interaction Shimmy seeks
+to minimize unnecessary switching through the browsing
+operation, and help you discover new relevant information
+readily.
+This work makes the following significant contributions.
+•We are investigating a web browsing environment that
+combines a conventional browser with an intelligent
+assistant.
+•The integration of natural language interaction to allow
+users to query and interact with web-based information
+more intuitively.
+•The use of AI-based information processing techniques to
+assist with webpage understanding, summarization, and
+contextual information retrieval.
+•An analysis of the potential of AI-augmented browsing
+to reduce context switching and improve the overall
+efficiency of information discovery.
+•A discussion of the system architecture, implementation
+approach, applications, limitations, and future possibili-
+ties of AI-based browsers.
+II. RELATEDWORK
+The integration of Artificial Intelligence into web browsers
+has emerged as an important research direction with the
+development of Large Language Models (LLMs), intelligent
+agents, semantic information retrieval, and browser automa-
+tion. Conventional browsers primarily provide mechanisms
+for accessing and navigating web resources, whereas AI-
+assisted browsers attempt to understand user intent and per-
+form information-oriented or task-oriented operations within
+the browsing environment.
+Recent AI assistants have demonstrated the ability to sum-
+marize documents, answer questions, generate content, and as-
+sist users with programming and research activities. However,
+many such systems operate independently from the browser
+and require users to manually transfer information between
+the webpage and the AI assistant. This creates a separation
+between information retrieval and information processing. AI-
+integrated browsers attempt to overcome this limitation by
+providing AI capabilities directly within the browsing envi-
+ronment.
+The Shimmy Browser project follows this direction by
+integrating an AI agent layer with browser functionality. The
+
+=== [PAGE 2] ===
+
+project is based on a Chromium-oriented architecture and con-
+tains separate components for browser functionality and AI-
+agent functionality. The repository documentation identifies
+the Agent component as a Chrome extension implemented
+using TypeScript and React, while the browser component is
+based on a customized Chromium implementation involving
+C++ and Python. This separation would allow AI functionality
+and browser-level functionality to be developed as distinct but
+as interconnected layers.
+This project supports interaction with multiple Large Lan-
+guage Model providers. The agent interface is designed to sup-
+port multiple providers including OpenAI, Anthropic, Azure,
+and Amazon Bedrock and local model usage through tools
+such as Ollama and LM Studio. This approach is particularly
+useful for privacy-conscious AI applications because browser
+interactions and agent data can be processed locally.
+Browser context is also an important component of AI-
+assisted browsing. The project offers mechanisms for ac-
+cessing the active pages and tabs available, providing the
+AI system with the ability to consider the information of
+the current browsing session when processing requests. The
+browser interface has the functionality for querying tabs,
+creating new tabs, and obtaining information about the current
+browser window. This allows the AI agent to operate within
+the context of the current browsing environment rather than
+interacting with the user in an isolated conversation.
+III. PROPOSEDSYSTEM
+The proposed system can be seen as a collection of in-
+terconnected functional layers. At the user interface level,
+Shimmy provides the browser interface and AI interaction en-
+vironment. The AI interaction layer processes natural-language
+instructions and provides conversational responses or initiates
+browser-related actions. The browser layer provides access
+to webpages, tabs, navigation, and other browser resources.
+Additional capabilities such as skills, memory, scheduled
+tasks, and connected applications extend the functionality of
+the AI agent.
+The major functional components of the proposed system
+are:
+A. Browser and Workspace Management
+Shimmy incorporates browser workspace functionality to
+support interaction with multiple webpages. The interface
+provides an option to add workspace tabs, allowing users to
+organize webpages relevant to their current activity.
+B. Agent Mode
+Agent Mode represents one of the key differences between
+Shimmy and a conventional browser assistant. In a conven-
+tional conversational interface, the AI primarily generates a
+response to a user query. In agent mode, the system is intended
+to assist with actions within the browsing environment.
+C. Skills and Extensibility
+Shimmy provides a dedicated Skills component for extend-
+ing the capabilities of the AI system. Rather than restricting the
+agent to a fixed set of conversational operations, skills provide
+a structured approach for supporting specialized tasks.
+This architecture allows additional capabilities to be incor-
+porated as individual skills. Such an approach can improve
+modularity because functionality associated with a particular
+task can be developed and maintained independently of the
+core browser interface.
+D. Memory and Persistent Interaction
+The system also provides a Memory component as part
+of its AI-oriented interface. Memory can be used to support
+continuity between interactions and provide the foundation for
+more personalized and context-aware AI assistance.
+IV. SYSTEMARCHITECTURE
+The BrowserOS framework is organized as a multi-layered
+system, where the browser extension, command-line interface,
+server-side agent, MCP tools, and Chromium runtime work
+in concert to process a natural language request and perform
+the corresponding browser action. The framework can be
+split into five layers, namely, the interface layer, server and
+agent layer, tools and skills layer, browser execution layer,
+and shared infrastructure layer, as illustrated in figure. This
+architecture decouples the reasoning logic from any browser-
+specific implementation and provides various ways for end-
+users and developers to interact with the system.
+Fig. 1. System Architecture
+1) Extension and Client Interface Layer:The interaction
+starts from the client layer, where the app is implemented with
+WXT, Vite and React. The extension has multiple entry points,
+among which are the chat interface, side panel, full application
+page, background service worker, new-tab override, and the
+settings interface. The React components are responsible for
+getting the user input and presenting the agent’s response,
+while the background service worker handles background tasks
+
+=== [PAGE 3] ===
+
+and operations that are not related to the visible part of the
+application.
+When a user sends a request via chat, it goes to the
+BrowserOS server instead of being processed within the app.
+Depending on the requested operation, the communication can
+be done using HTTP requests, Server-Sent Events, and Web-
+Socket. SSE is particularly useful for agent responses because
+the server can continuously send intermediate output to the
+client instead of waiting for the complete execution to finish.
+This makes long-running browser tasks appear interactive from
+the user’s perspective.
+The CLI provides an alternative entry point for developers.
+The npm-based command acts as a lightweight shim that
+forwards the command to the Go executable. The Go CLI
+then communicates with the same server-side API used by
+the extension. Consequently, the CLI and graphical interface
+do not require separate implementations of the browser au-
+tomation logic; both ultimately use the same agent and tool
+infrastructure.
+2) Server and Agent Execution Layer:The BrowserOS
+server acts as the central control point of the system and is
+implemented using Bun and Hono. The Hono router receives
+requests from the extension or CLI and dispatches them to the
+appropriate server functionality. The router therefore provides
+the boundary between external clients and the internal agent
+system.
+After receiving a user request, the Agent Engine initiates
+an execution loop. The agent loop is implemented around
+the Vercel AI SDK and communicates with the configured
+LLM provider. Depending on the deployment, the model can
+be provided by services such as Claude or OpenAI, or by a
+locally available model. The important distinction is that the
+LLM is responsible for deciding what should be done, while
+the actual browser operations are performed by tools.
+The agent sends the user request and the available context
+to the LLM. The model determines whether additional infor-
+mation or an external operation is required. If an operation
+is needed, the agent selects an appropriate MCP tool and
+executes it. The resulting observation is returned to the agent,
+which can then decide whether another action is necessary or
+whether the task has been completed. This loop allows multi-
+step tasks to be executed without hard-coding every possible
+sequence of browser actions.
+3) MCP Tools, Skills, and State Management:The agent
+does not directly call Chromium APIs for every operation.
+Instead, browser and system capabilities are exposed through
+Model Context Protocol (MCP) tools. The MCP layer con-
+tains separate tool groups for browser automation, filesystem
+operations, memory and session handling, and external MCP
+services. This provides a structured interface through which
+the agent can request operations.
+For example, when a task requires interacting with a web
+page, the Agent Engine can choose the Browser Automation
+MCP. The MCP tool translates the requested operation into a
+browser-level command and forwards it to the browser through
+the CDP connection. Similarly, a filesystem operation can be
+routed to the filesystem MCP without introducing filesystem-
+specific logic into the agent itself.
+The Skills Engine provides another level of abstraction.
+Skills are reusable task-oriented definitions that describe how
+the agent should approach particular classes of tasks. The skill
+definitions are maintained as files in the upstream submodule.
+These files are organized into a default skills catalog and
+imported into the server at runtime. The Skill Loader makes
+the relevant capabilities available to the Agent Engine, allow-
+ing new behaviours to be introduced through skill definitions
+rather than rewriting the core execution loop.
+SQLite is used for session persistence. The agent can
+store and retrieve session-related information through the
+persistence layer, allowing context to be maintained across
+multiple interactions. This is important for tasks that cannot
+be completed through a single request-response cycle.
+4) Chromium and CDP Execution Layer:The lowest ex-
+ecution layer is the customized Chromium environment sup-
+plied by BrowserOS. It consists of the Chromium browser,
+BrowserOS-specific patches, and the extension runtime. The
+extension runs inside Chromium and provides access to
+browser-level functionality required by the system.
+Communication between the server-side automation layer
+and Chromium is performed using the Chrome DevTools
+Protocol (CDP). BrowserOS exposes a CDP endpoint through
+WebSocket and HTTP communication on port 9912. The
+Browser Automation MCP contains the client-side driver
+responsible for establishing the CDP connection and issuing
+protocol commands.
+At the implementation level, a browser operation therefore
+passes through several components. A user request is first
+interpreted by the Agent Engine. The selected browser tool
+then constructs the required automation operation, which is
+sent through the CDP client over WebSocket. Chromium
+receives the corresponding CDP command and performs the
+operation on the active browser context. Information obtained
+from the browser is returned through the same communication
+path and becomes an observation for the agent.
+This separation is important because the LLM does not need
+to understand Chromium’s internal implementation. It interacts
+with a defined tool interface, while the MCP and CDP layers
+handle the translation between high-level intent and browser-
+specific commands.
+5) Shared Packages and Internal Integration:The different
+layers are connected through a set of shared packages main-
+tained within the monorepo. The browseros/shared package
+contains common constants, limits, URLs, and configuration
+values used by multiple components. The browseros/cdp-
+protocol package contains generated CDP protocol defini-
+tions and types, allowing TypeScript components to work
+with browser protocol structures without manually duplicating
+them.
+The browseros-ai/agent-sdk provides a reusable interface
+for interacting with the agent functionality and exposes ca-
+pabilities that can be consumed by applications or developers.
+These packages are imported by both the extension and server-
+
+=== [PAGE 4] ===
+
+side TypeScript code, providing a common contract between
+otherwise independent components.
+6) End-to-End System Operation:From an execution per-
+spective, the complete system can be understood as a pipeline
+with feedback. Consider a user asking the system to perform
+an operation on a webpage. The request is captured by the
+React-based interface and transmitted to the Hono server. The
+server passes the request to the Agent Engine, which combines
+the request with the available context, skills, and session
+information. The LLM then determines the next operation and
+produces a tool invocation when an external action is required.
+The selected MCP tool performs the requested operation.
+For browser-related tasks, the Browser Automation MCP
+communicates with the Chromium CDP endpoint and causes
+the required action to occur inside the browser. The result of
+the operation is returned to the MCP layer and then passed
+back to the Agent Engine. The agent evaluates the returned
+information and either performs another tool call or generates
+a final response.
+Therefore, BrowserOS is not simply a chatbot placed on top
+of a browser. Its implementation forms a closed interaction
+loop between reasoning and execution:
+Request→Reason→Act
+→Observe→Reason Again→Respond (1)
+This architecture makes the system extensible at several
+points. New LLM providers can be connected through the
+model layer, new capabilities can be exposed as MCP tools,
+reusable behaviours can be added through skills, and browser-
+level functionality can be extended through the CDP-based
+automation layer. At the same time, the shared packages
+maintain common interfaces and types across the monorepo.
+The resulting design separates high-level decision making
+from low-level execution while allowing both to operate as
+parts of a single browser-native agent system.
+The primary capabilities demonstrated by Shimmy can be
+summarized as follows:
+TABLE I
+MAJORFEATURES ANDPOTENTIALAPPLICATIONS
+Feature Potential Application
+AI Search and Chat Natural-language information retrieval
+and interaction
+Agent Mode AI-assisted browser automation and
+task execution
+Workspace Tabs Organization of multiple webpages for
+research and browsing
+Visual Questions Understanding and querying visible
+webpage content
+Multi-AI Panels Accessing multiple AI assistants within
+one environment
+Connected Apps Integration with external applications
+and services
+Skills Specialized and extensible AI capabili-
+ties
+Memory Continuity across AI-assisted interac-
+tions
+Scheduled Tasks Future and recurring AI-assisted work-
+flows
+V. EVALUATIONMETHODOLOGY
+The evaluation of Shimmy is designed to examine its effec-
+tiveness as an AI-augmented browsing environment. Since the
+primary objective of the system is to combine conventional
+browsing with AI-assisted interaction and task execution, the
+evaluation focuses on usability, task efficiency, AI interaction
+and browser functionality.
+A. Task-Based Evaluation
+A task-based evaluation can be used to compare con-
+ventional browsing workflows with AI-assisted workflows in
+Shimmy. Participants can be provided with a set of representa-
+tive tasks and asked to complete them using both approaches.
+The tasks can include:
+•Searching for specific information on the web.
+•Summarizing information from a webpage.
+•Finding information distributed across multiple web-
+pages.
+•Asking questions about visible webpage content.
+•Organizing webpages using workspace tabs.
+•Performing a browser task using Agent Mode.
+•Comparing responses from multiple AI systems.
+The same tasks can be performed using a conventional
+browser and Shimmy. The resulting observations can then be
+used to assess the potential benefits of AI-assisted browsing.
+B. Task Completion Time
+Task completion time is an important metric for evaluating
+browsing efficiency. It can be measured as the time required by
+a participant to complete a predefined task from its beginning
+until the required result is obtained.
+For a taski, completion time can be represented as:
+Ti =t end−t start (2)
+The average task completion time can then be calculated as:
+Tavg = 1
+N
+NX
+i=1
+Ti (3)
+whereNrepresents the total number of evaluated tasks.
+A comparison between conventional browsing and Shimmy
+can indicate whether integrated AI assistance reduces the time
+required for information-oriented tasks.
+C. Context Switching
+Context switching can be evaluated by measuring how
+frequently users need to move between separate applications
+or browser windows while completing a task.
+For example, a conventional workflow may involve:
+Browser→AI Assistant→Browser→AI Assistant (4)
+An AI-integrated workflow can instead provide:
+Browser + AI Assistant (5)
+
+=== [PAGE 5] ===
+
+The number of context switches can therefore be recorded
+during task execution. A reduction in context switching would
+indicate improved workflow integration.
+D. Agent Task Evaluation
+Agent Mode can be evaluated using tasks that require mul-
+tiple browser actions. The evaluation should consider whether
+the agent correctly interprets the user’s natural-language ob-
+jective and performs the expected sequence of operations.
+The following metrics can be considered:
+•Task completion rate.
+•Number of correctly executed actions.
+•Number of failed or incorrect actions.
+•Time required to complete the task.
+•Number of user interventions required.
+Task completion rate can be calculated as:
+CR= Nsuccessf ul
+Ntotal
+×100(6)
+whereN successf ul represents the number of successfully
+completed tasks andN total represents the total number of
+evaluated tasks.
+E. Multi-AI Interaction Evaluation
+The project demonstrates an environment containing multi-
+ple AI panels, including ChatGPT, Claude, and Gemini.
+This capability can be evaluated by providing identical
+questions or tasks to different AI systems and comparing the
+resulting responses. Evaluation criteria can include relevance,
+completeness, response quality, and consistency.
+This experiment can also examine whether providing multi-
+ple AI systems within one browser environment improves the
+user’s ability to compare and select useful responses.
+Fig. 2. Council of AI interface integrating multiple AI assistants
+F . Evaluation Limitations
+The available project documentation demonstrates the func-
+tionality and interface of Shimmy but does not provide suffi-
+cient experimental data to establish quantitative performance
+improvements. Therefore, numerical claims regarding task
+completion time, accuracy, latency, or user satisfaction should
+not be made without conducting controlled experiments.
+The evaluation framework described in this section can
+be used in future experiments to obtain measurable evidence
+regarding the effectiveness of AI-assisted browsing.
+VI. RESULTS
+TABLE II
+FUNCTIONALEVALUATION OFSHIMMYBROWSER
+Feature Status Observation
+AI Search and Chat Implemented Supports natural-
+language
+interaction within
+the browser
+Agent Mode Implemented Enables AI-
+assisted browser
+task execution
+Workspace Tabs Implemented Supports
+organization of
+multiple browsing
+resources
+Visual Interaction Implemented Allows questions
+about captured
+webpage content
+Multi-AI Panels Implemented Provides access to
+multiple AI assis-
+tants
+Connected Apps Implemented Provides external
+application
+integration
+Skills Implemented Provides extensible
+task-specific capa-
+bilities
+Memory Implemented Provides persistent
+AI interaction ca-
+pabilities
+Scheduled Tasks Implemented Supports time-
+based task
+automation
+VII. LIMITATIONS ANDFUTUREWORK
+Although Shimmy provides an integrated environment for
+AI-assisted browsing, several limitations remain that provide
+opportunities for further research and development. These
+limitations are particularly relevant when AI systems are
+allowed to interact directly with webpages and perform actions
+on behalf of users.
+A. AI Response Reliability
+Large Language Models can generate responses that are
+incorrect, incomplete, or contradictory. Since Shimmy’s re-
+sponses are based on an AI-assisted interaction, their quality
+may depend on the language model, available context, and
+complexity of the request.
+For research-oriented use, incorrect information can ad-
+versely impact the user’s conclusions. Future iterations should
+explore means of enhanced verification and detection of unre-
+liable information produced by AI.
+
+=== [PAGE 6] ===
+
+B. Human Oversight
+Although automation may reduce drudgery, truly au-
+tonomous browsing may not always be desirable. The user
+should still be able to review and approve critical functions
+executed by the AI agent.
+A human-in-the-loop design would allow for such a com-
+promise. In this model, Shimmy could automatically perform
+low-risk operations, but request explicit permission before
+performing any potentially consequential operations.
+C. Privacy and Data Handling
+An AI browser could theoretically process sensitive in-
+formation from webpages, browser tabs, conversations, and
+connected apps. The use of external AI services could also
+have additional data-sharing implications.
+Future development should therefore explore stronger pri-
+vacy controls, transparent data-handling policies, local pro-
+cessing options, and mechanisms that allow the user to decide
+what browser information can be accessed by the AI system.
+D. Memory Management
+The presence of a Memory component gives opportunities
+for preserving continuity between interactions. However, the
+tendency to remember can lead to problems of relevance,
+accuracy, and data management.
+Future work can investigate mechanisms for automatically
+identifying useful information, removing outdated information,
+and allowing users to inspect, modify, or delete stored mem-
+ories.
+VIII. CONCLUSION
+The integration of Artificial Intelligence into web browsers
+provides an opportunity to transform conventional browsing
+from a primarily navigation-oriented activity into a more
+intelligent and interactive experience. This paper presented,
+an AI-based browser designed to combine web browsing with
+conversational AI, browser automation, workspace manage-
+ment, visual interaction, and extensible AI capabilities.
+The system provides an “Ask Shimmy” interface for natural-
+language interaction and an Agent Mode intended to assist
+users with browser-based tasks. Additional capabilities such
+as workspace tabs, visual webpage questioning, multiple AI
+panels, connected applications, skills, memory, and scheduled
+tasks extend the browser beyond conventional navigation and
+information retrieval. These capabilities demonstrate the po-
+tential of integrating AI directly into the browsing workflow
+rather than requiring users to continuously switch between
+separate browser and AI applications.
+The analysis also revealed key challenges for AI-assisted
+browsing. AI response reliability, agent task execution, privacy,
+memory management, user oversight, and the safe execution
+of automated browser actions were important considerations.
+Systems capable of executing actions on behalf of users re-
+quire appropriate safeguards and mechanisms for maintaining
+human control.
+Overall, Shimmy shows the potential of AI-augmented
+browsers to provide a unified environment for web navigation,
+information understanding, and task-oriented interactions. The
+continued development of such systems could contribute to-
+wards a new generation of intelligent browsers in which AI
+serves as an integrated assistant for finding, understanding, and
+interacting with web-based information.
+REFERENCES
+[1] A. Vaswani et al., “Attention Is All You Need,” inAdvances in Neural
+Information Processing Systems, vol. 30, 2017.
+[2] T. B. Brown et al., “Language Models are Few-Shot Learners,” in
+Advances in Neural Information Processing Systems, vol. 33, pp. 1877–
+1901, 2020.
+[3] P. Lewis et al., “Retrieval-Augmented Generation for Knowledge-
+Intensive NLP Tasks,” inAdvances in Neural Information Processing
+Systems, vol. 33, pp. 9459–9474, 2020.
+[4] G. Mialon et al., “Augmented Language Models: A Survey,”Transac-
+tions on Machine Learning Research, 2023.
+[5] S. Yao et al., “ReAct: Synergizing Reasoning and Acting in Language
+Models,” inInternational Conference on Learning Representations,
+2023.
+[6] R. Nakano et al., “WebGPT: Browser-assisted Question-Answering with
+Human Feedback,” arXiv preprint arXiv:2112.09332, 2021.
+[7] Anthropic, “Model Context Protocol,” 2024. [Online]. Available:
+https://modelcontextprotocol.io/
+[8] The Chromium Authors, “Chromium,” [Online]. Available:
+https://www.chromium.org/
+[9] Electron Foundation, “Electron: Build cross-platform desktop
+apps with JavaScript, HTML, and CSS,” [Online]. Available:
+https://www.electronjs.org/
+[10] T. Schick et al., “Toolformer: Language Models Can Teach Themselves
+to Use Tools,” inAdvances in Neural Information Processing Systems,
+vol. 36, 2023.
+[11] L. Wang et al., “A Survey on Large Language Model based Autonomous
+Agents,” arXiv preprint arXiv:2308.11432, 2023.
+[12] S. Zhou et al., “WebArena: A Realistic Web Environment for Building
+Autonomous Agents,” inInternational Conference on Learning Repre-
+sentations, 2024.
+[13] X. Deng et al., “Mind2Web: Towards a Generalist Agent for the Web,”
+inAdvances in Neural Information Processing Systems, vol. 36, 2023.
+[14] X. Liu et al., “AgentBench: Evaluating LLMs as Agents,” inInterna-
+tional Conference on Learning Representations, 2024.
+[15] S. Yao et al., “WebShop: Towards Scalable Real-World Web Interaction
+with Grounded Language Agents,” inAdvances in Neural Information
+Processing Systems, vol. 35, 2022.
+[16] R. Nakano et al., “Solving Math Word Problems with Process- and
+Outcome-Based Feedback,” arXiv preprint, 2022.

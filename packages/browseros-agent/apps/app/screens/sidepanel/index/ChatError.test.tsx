@@ -176,7 +176,7 @@ describe('ChatError envelope handling', () => {
       envelopeError({
         code: 'credits_exhausted',
         title: 'Daily limit reached',
-        message: 'You have used all your BrowserOS credits.',
+        message: 'You have used all your Shimmy credits.',
         retryable: false,
         provider: 'browseros',
         details: JSON.stringify({
@@ -189,7 +189,7 @@ describe('ChatError envelope handling', () => {
     )
 
     // Classified message stays on top...
-    expect(html).toContain('You have used all your BrowserOS credits.')
+    expect(html).toContain('You have used all your Shimmy credits.')
     // ...and the raw specifics the generic message hid are visible with copy.
     expect(html).not.toContain('Show details')
     expect(html).toContain('Full error')

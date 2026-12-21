@@ -1,0 +1,288 @@
+[
+  {
+    "key": "webarena",
+    "sentence": "\\item \\textbf{Headless Automation}: Benchmark frameworks such as WebArena \\cite{webarena} and Mind2Web \\cite{mind2web} execute in headless browser instances.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{WebArena",
+      "author": "Shuyan Zhou and Frank F. Xu and Hao Zhu and Xuhui Zhou and Robert Lo and Abishek Sridhar and Xianyi Cheng and Yonatan Bisk and Daniel Fried",
+      "year": "2024",
+      "venue": "International Conference on Learning Representations (ICLR 2024)",
+      "doi": "10.48550/arXiv.2307.13854",
+      "url": "https://arxiv.org/abs/2307.13854"
+    }
+  },
+  {
+    "key": "mind2web",
+    "sentence": "\\item \\textbf{Headless Automation}: Benchmark frameworks such as WebArena \\cite{webarena} and Mind2Web \\cite{mind2web} execute in headless browser instances.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{Mind2Web",
+      "author": "Xiang Deng and Yu Gu and Boyuan Zheng and Shijie Chen and Samuel Stevens and Boshi Wang and Huan Sun and Yu Su",
+      "year": "2023",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2023)",
+      "doi": "",
+      "url": "https://arxiv.org/abs/2306.06070"
+    }
+  },
+  {
+    "key": "vaswani",
+    "sentence": "\\subsection{Large Language Models and Augmented Agents} Modern language interaction builds upon Transformers \\cite{vaswani} and pretrained models \\cite{brown}.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "Attention Is All You Need",
+      "author": "Ashish Vaswani and Noam Shazeer and Niki Parmar and Jakob Uszkoreit and Llion Jones and Aidan N. Gomez and {\\L",
+      "year": "2017",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2017)",
+      "doi": "10.5555/3295222.3295349",
+      "url": "https://arxiv.org/abs/1706.03762"
+    }
+  },
+  {
+    "key": "brown",
+    "sentence": "\\subsection{Large Language Models and Augmented Agents} Modern language interaction builds upon Transformers \\cite{vaswani} and pretrained models \\cite{brown}.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "Language Models are Few-Shot Learners",
+      "author": "Tom B. Brown and Benjamin Mann and Nick Ryder and Melanie Subbiah and Jared Kaplan and Prafulla Dhariwal and Arvind Neelakantan and Pranav Shyam and Girish Sastry and Amanda Askell and Sandhini Agarwal and Ariel Herbert-Voss and Gretchen Krueger and Tom Henighan and Rewon Child and Aditya Ramesh and Daniel M. Ziegler and Jeffrey Wu and Clemens Winter and Christopher Hesse and Mark Chen and Eric Sigler and Mateusz Litwin and Scott Gray and Benjamin Chess and Jack Clark and Christopher Berner and Sam McCandlish and Alec Radford and Ilya Sutskever and Dario Amodei",
+      "year": "2020",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2020)",
+      "doi": "",
+      "url": "https://arxiv.org/abs/2005.14165"
+    }
+  },
+  {
+    "key": "lewis",
+    "sentence": "Retrieval-Augmented Generation \\cite{lewis} and Augmented Language Models \\cite{mialon} established that LLMs can dynamically query external indices and APIs.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive {NLP",
+      "author": "Patrick Lewis and Ethan Perez and Aleksandra Piktus and Fabio Petroni and Vladimir Karpukhin and Naman Goyal and Heinrich K{\\\"u",
+      "year": "2020",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2020)",
+      "doi": "10.5555/3495724.3496517",
+      "url": "https://arxiv.org/abs/2005.11401"
+    }
+  },
+  {
+    "key": "mialon",
+    "sentence": "Retrieval-Augmented Generation \\cite{lewis} and Augmented Language Models \\cite{mialon} established that LLMs can dynamically query external indices and APIs.",
+    "bib": {
+      "type": "article",
+      "title": "Augmented Language Models: a Survey",
+      "author": "Gr{\\'e",
+      "year": "2023",
+      "venue": "Transactions on Machine Learning Research (TMLR)",
+      "doi": "10.48550/arXiv.2302.07842",
+      "url": "https://arxiv.org/abs/2302.07842"
+    }
+  },
+  {
+    "key": "react",
+    "sentence": "The ReAct paradigm \\cite{react} formalized interleaved thought generation and action execution across digital environments \\cite{survey}.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{ReAct",
+      "author": "Shunyu Yao and Jeffrey Zhao and Dian Yu and Nan Du and Izhak Shafran and Karthik Narasimhan and Yuan Cao",
+      "year": "2023",
+      "venue": "International Conference on Learning Representations (ICLR 2023)",
+      "doi": "10.48550/arXiv.2210.03629",
+      "url": "https://arxiv.org/abs/2210.03629"
+    }
+  },
+  {
+    "key": "survey",
+    "sentence": "The ReAct paradigm \\cite{react} formalized interleaved thought generation and action execution across digital environments \\cite{survey}.",
+    "bib": {
+      "type": "article",
+      "title": "A survey on large language model based autonomous agents",
+      "author": "Lei Wang and Chen Ma and Xueyang Feng and Zeyu Zhang and Hao Yang and Jingsen Zhang and Zhiyuan Chen and Jiakai Tang and Xu Chen and Yankai Lin and Wayne Xin Zhao and Zhewei Wei and Ji-Rong Wen",
+      "year": "2024",
+      "venue": "Frontiers of Computer Science",
+      "doi": "10.1007/s11704-024-40231-1",
+      "url": "https://link.springer.com/article/10.1007/s11704-024-40231-1"
+    }
+  },
+  {
+    "key": "toolformer",
+    "sentence": "Toolformer \\cite{toolformer} and the Model Context Protocol (MCP) \\cite{mcp} standardized extensible schemas for exposing system tools and file systems to LLM agent loops.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "author": "Timo Schick and Jane Dwivedi-Yu and Roberto Dess{\\`\\i",
+      "year": "2023",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2023)",
+      "doi": "",
+      "url": "https://arxiv.org/abs/2302.04761"
+    }
+  },
+  {
+    "key": "mcp",
+    "sentence": "Toolformer \\cite{toolformer} and the Model Context Protocol (MCP) \\cite{mcp} standardized extensible schemas for exposing system tools and file systems to LLM agent loops.",
+    "bib": {
+      "type": "misc",
+      "title": "Model Context Protocol ({MCP",
+      "author": "{Anthropic",
+      "year": "2024",
+      "venue": "\\url{https://modelcontextprotocol.io/",
+      "doi": "",
+      "url": "https://modelcontextprotocol.io/"
+    }
+  },
+  {
+    "key": "webgpt",
+    "sentence": "\\subsection{Web Automation Benchmarks} Web-based question answering was demonstrated by WebGPT \\cite{webgpt}.",
+    "bib": {
+      "type": "article",
+      "title": "{WebGPT",
+      "author": "Reiichiro Nakano and Jacob Hilton and Suchir Balaji and Jeff Wu and Long Ouyang and Christina Kim and Christopher Hesse and Shantanu Jain and Vineet Kosaraju and William Saunders and Xu Jiang and Karl Cobbe and Tyna Eloundou and Gretchen Krueger and Kevin Button and Matthew Knight and Benjamin Chess and John Schulman",
+      "year": "2021",
+      "venue": "arXiv preprint arXiv:2112.09332",
+      "doi": "10.48550/arXiv.2112.09332",
+      "url": "https://arxiv.org/abs/2112.09332"
+    }
+  },
+  {
+    "key": "webshop",
+    "sentence": "WebShop \\cite{webshop} introduced grounded e-commerce tasks.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{WebShop",
+      "author": "Shunyu Yao and Howard Chen and John Yang and Karthik Narasimhan",
+      "year": "2022",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2022)",
+      "doi": "",
+      "url": "https://arxiv.org/abs/2207.01206"
+    }
+  },
+  {
+    "key": "mind2web",
+    "sentence": "Mind2Web \\cite{mind2web} generalized web tasks across diverse sites.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{Mind2Web",
+      "author": "Xiang Deng and Yu Gu and Boyuan Zheng and Shijie Chen and Samuel Stevens and Boshi Wang and Huan Sun and Yu Su",
+      "year": "2023",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2023)",
+      "doi": "",
+      "url": "https://arxiv.org/abs/2306.06070"
+    }
+  },
+  {
+    "key": "webarena",
+    "sentence": "WebArena \\cite{webarena} established realistic end-to-end task simulation.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{WebArena",
+      "author": "Shuyan Zhou and Frank F. Xu and Hao Zhu and Xuhui Zhou and Robert Lo and Abishek Sridhar and Xianyi Cheng and Yonatan Bisk and Daniel Fried",
+      "year": "2024",
+      "venue": "International Conference on Learning Representations (ICLR 2024)",
+      "doi": "10.48550/arXiv.2307.13854",
+      "url": "https://arxiv.org/abs/2307.13854"
+    }
+  },
+  {
+    "key": "visualwebarena",
+    "sentence": "VisualWebArena \\cite{visualwebarena} extended evaluations to visual layouts and charts, while BrowserGym \\cite{browsergym} standardized multi-environment APIs.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{VisualWebArena",
+      "author": "Jing Yu Koh and Robert Lo and Lawrence Jang and Vikram Voleti and Hyounghun Kim and Jason Baldridge and Peter Anderson and Daniel Fried and William Yang Wang and Ruslan Salakhutdinov",
+      "year": "2024",
+      "venue": "Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL 2024)",
+      "doi": "10.18653/v1/2024.acl-long.484",
+      "url": "https://arxiv.org/abs/2401.13649"
+    }
+  },
+  {
+    "key": "browsergym",
+    "sentence": "VisualWebArena \\cite{visualwebarena} extended evaluations to visual layouts and charts, while BrowserGym \\cite{browsergym} standardized multi-environment APIs.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{BrowserGym",
+      "author": "Alexandre Deschenaux and Massimo Caccia and Quentin Cappart and Alexandre Lacoste and David Vazquez and Nicolas Chapados",
+      "year": "2024",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2024)",
+      "doi": "10.48550/arXiv.2406.16047",
+      "url": "https://arxiv.org/abs/2406.16047"
+    }
+  },
+  {
+    "key": "agentbench",
+    "sentence": "AgentBench \\cite{agentbench} and OSWorld \\cite{osworld} expanded agent evaluations across operating systems.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{AgentBench",
+      "author": "Xiao Liu and Hao Yu and Hanchen Zhang and Yifan Xu and Xuanyu Lei and Hanyu Lai and Yu Gu and Hangdong Zhao and Zhengxiao Du and Daniel Fried and Daniel Khashabi and Yu Su and Jie Tang and Yuxiao Dong",
+      "year": "2024",
+      "venue": "International Conference on Learning Representations (ICLR 2024)",
+      "doi": "10.48550/arXiv.2308.03688",
+      "url": "https://arxiv.org/abs/2308.03688"
+    }
+  },
+  {
+    "key": "osworld",
+    "sentence": "AgentBench \\cite{agentbench} and OSWorld \\cite{osworld} expanded agent evaluations across operating systems.",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{OSWorld",
+      "author": "Tianbao Xie and Danyang Zhang and Jixuan Chen and Xiaochuan Li and Siheng Zhao and Ruisheng Cao and Toh Jing Hua and Zhoujun Cheng and Dongchan Shin and Fangyu Lei and Yitao Liu and Qingyun Wang and Peng Shi and James Zheng and Boyuan Zheng and Michihiro Yasunaga and Tao Yu",
+      "year": "2024",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2024)",
+      "doi": "10.52202/079017-1650",
+      "url": "https://doi.org/10.52202/079017-1650"
+    }
+  },
+  {
+    "key": "chromium",
+    "sentence": "\\subsection{Browser Architectures and Sandboxes} Modern browsers build on rendering engines like Chromium \\cite{chromium} and application shells like Electron \\cite{electron}.",
+    "bib": {
+      "type": "misc",
+      "title": "The Chromium Projects Architecture and Developer Documentation",
+      "author": "{The Chromium Authors",
+      "year": "2024",
+      "venue": "\\url{https://www.chromium.org/",
+      "doi": "",
+      "url": "https://www.chromium.org/"
+    }
+  },
+  {
+    "key": "electron",
+    "sentence": "\\subsection{Browser Architectures and Sandboxes} Modern browsers build on rendering engines like Chromium \\cite{chromium} and application shells like Electron \\cite{electron}.",
+    "bib": {
+      "type": "misc",
+      "title": "Electron: Build cross-platform desktop apps with {JavaScript",
+      "author": "{Electron Foundation",
+      "year": "2024",
+      "venue": "\\url{https://www.electronjs.org/",
+      "doi": "",
+      "url": "https://www.electronjs.org/"
+    }
+  },
+  {
+    "key": "webarena",
+    "sentence": "\\subsection{End-to-End Benchmark Task Performance}\\label{sec:benchmark} We evaluated Shimmy (driven by Claude 3.5 Sonnet) over 100 standardized tasks adapted from WebArena \\cite{webarena} and Mind2Web \\cite{mind2web} across e-commerce, data aggregation, and content management, compared against standard ReAct (raw HTML via Playwright) and ReAct (cleaned DOM).",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{WebArena",
+      "author": "Shuyan Zhou and Frank F. Xu and Hao Zhu and Xuhui Zhou and Robert Lo and Abishek Sridhar and Xianyi Cheng and Yonatan Bisk and Daniel Fried",
+      "year": "2024",
+      "venue": "International Conference on Learning Representations (ICLR 2024)",
+      "doi": "10.48550/arXiv.2307.13854",
+      "url": "https://arxiv.org/abs/2307.13854"
+    }
+  },
+  {
+    "key": "mind2web",
+    "sentence": "\\subsection{End-to-End Benchmark Task Performance}\\label{sec:benchmark} We evaluated Shimmy (driven by Claude 3.5 Sonnet) over 100 standardized tasks adapted from WebArena \\cite{webarena} and Mind2Web \\cite{mind2web} across e-commerce, data aggregation, and content management, compared against standard ReAct (raw HTML via Playwright) and ReAct (cleaned DOM).",
+    "bib": {
+      "type": "inproceedings",
+      "title": "{Mind2Web",
+      "author": "Xiang Deng and Yu Gu and Boyuan Zheng and Shijie Chen and Samuel Stevens and Boshi Wang and Huan Sun and Yu Su",
+      "year": "2023",
+      "venue": "Advances in Neural Information Processing Systems (NeurIPS 2023)",
+      "doi": "",
+      "url": "https://arxiv.org/abs/2306.06070"
+    }
+  }
+]

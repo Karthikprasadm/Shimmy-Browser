@@ -2,6 +2,7 @@ import {
   type ChatError as ChatErrorEnvelope,
   parseChatErrorEnvelope,
 } from '@browseros/shared/schemas/chat-error'
+import { PROVIDER_DISPLAY_NAMES } from '@browseros/shared/schemas/llm'
 import { AlertCircle, RefreshCw } from 'lucide-react'
 import { type FC, useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -20,27 +21,6 @@ const SURVEY_DIRECTIONS = [
 
 function pickRandomDirection(): string {
   return SURVEY_DIRECTIONS[Math.floor(Math.random() * SURVEY_DIRECTIONS.length)]
-}
-
-const PROVIDER_DISPLAY_NAMES: Record<ProviderType, string> = {
-  anthropic: 'Anthropic',
-  openai: 'OpenAI',
-  'openai-compatible': 'OpenAI-compatible',
-  google: 'Google',
-  openrouter: 'OpenRouter',
-  azure: 'Azure OpenAI',
-  ollama: 'Ollama',
-  lmstudio: 'LM Studio',
-  bedrock: 'AWS Bedrock',
-  browseros: 'Shimmy',
-  moonshot: 'Moonshot',
-  'chatgpt-pro': 'ChatGPT Pro',
-  'github-copilot': 'GitHub Copilot',
-  'qwen-code': 'Qwen Code',
-  minimax: 'MiniMax',
-  'acp-custom': 'Custom Agent',
-  'claude-code': 'Claude Code',
-  codex: 'Codex',
 }
 
 const UPSTREAM_RATE_LIMIT_PATTERNS: Array<string | RegExp> = [
@@ -151,12 +131,12 @@ function fromEnvelope(envelope: ChatErrorEnvelope): ChatErrorView {
 function fromMessage(message: string, providerType?: string): ChatErrorView {
   const isBrowserosProvider = providerType === 'browseros'
 
-  // All chat requests go through the local Shimmy Sup server, so any
+  // All chat requests go through the local Shimmy server, so any
   // fetch failure is always a local connection issue.
   if (message.includes('Failed to fetch') || message.includes('fetch failed')) {
     return {
       title: 'Connection failed',
-      text: 'Unable to connect to Shimmy Sup. Follow below instructions.',
+      text: 'Unable to connect to Shimmy server. Follow below instructions.',
       url: 'https://docs.browseros.com/troubleshooting/connection-issues',
       linkLabel: 'View troubleshooting guide',
       canRetry: true,

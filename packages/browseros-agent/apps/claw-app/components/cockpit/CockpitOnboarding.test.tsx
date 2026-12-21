@@ -39,7 +39,7 @@ describe('CockpitOnboarding', () => {
     expect(html).toContain('Manage agents')
     expect(html).toContain('Paste this prompt into your agent.')
     expect(html).toContain(
-      'Using BrowserOS neo, search for the current monthly prices',
+      'Using Shimmy, search for the current monthly prices',
     )
   })
 
@@ -86,7 +86,7 @@ describe('CockpitOnboarding', () => {
   it('waiting: retains the starter prompt tile so the reader can still copy', () => {
     const html = render('waiting', ['Claude Code'])
     expect(html).toContain(
-      'Using BrowserOS neo, search for the current monthly prices',
+      'Using Shimmy, search for the current monthly prices',
     )
   })
 

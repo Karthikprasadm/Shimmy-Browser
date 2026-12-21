@@ -134,7 +134,12 @@ export async function resolveBrowserToolOutputPath(
   assertAbsoluteBrowserosOutputInput(inputPath)
   const outputRoot = await getToolOutputDir()
   const candidate = resolve(inputPath)
-  const canonical = await realpath(candidate)
+  let canonical: string
+  try {
+    canonical = await realpath(candidate)
+  } catch {
+    throw new Error('Path does not exist or is outside BrowserOS tool output.')
+  }
   if (!isPathInside(outputRoot, canonical)) {
     throw new Error('Path is outside BrowserOS tool output.')
   }

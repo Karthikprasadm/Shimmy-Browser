@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Shimmy - Nature & CNS Citation Evidence Browser</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background: #0f172a;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header {
+      border-bottom: 1px solid #334155;
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      font-size: 1.8rem;
+      color: #38bdf8;
+      margin: 0 0 8px 0;
+    }
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.95rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-right: 6px;
+    }
+    .badge-scope { background: #0284c7; color: white; }
+    .badge-strong { background: #059669; color: white; }
+    .badge-partial { background: #d97706; color: white; }
+    .badge-background { background: #475569; color: white; }
+    
+    .segment-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .segment-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 8px;
+    }
+    .segment-id {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #f8fafc;
+    }
+    .segment-loc {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+    .claim-box {
+      background: #0f172a;
+      border-left: 4px solid #38bdf8;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-style: italic;
+      color: #cbd5e1;
+    }
+    .candidate-card {
+      background: #273549;
+      border-radius: 6px;
+      padding: 14px;
+      margin-top: 10px;
+      border-left: 3px solid #64748b;
+    }
+    .candidate-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+    }
+    .candidate-meta {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+    .candidate-reason {
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+    .candidate-advice {
+      font-size: 0.85rem;
+      color: #38bdf8;
+      background: #0f172a;
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+    .export-bar {
+      margin-top: 24px;
+      padding: 16px;
+      background: #1e293b;
+      border-radius: 8px;
+      display: flex;
+      gap: 12px;
+    }
+    .btn {
+      background: #0284c7;
+      color: white;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .btn:hover { background: #0369a1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Shimmy: Nature & CNS Citation Evidence Browser</h1>
+      <div class="subtitle">
+        <span class="badge badge-scope">Scope: Nature Portfolio & CNS (2018–2026)</span>
+        Curated Evidence Mapping for <em>Shimmy-Browser</em> Manuscript Claims
+      </div>
+    </header>
+
+    <div class="export-bar">
+      <a class="btn" href="references.ris" download>Download RIS (EndNote / Zotero)</a>
+      <a class="btn" href="references.enw" download>Download ENW (EndNote Tagged)</a>
+      <a class="btn" href="references.bib" download>Download BibTeX (.bib)</a>
+    </div>
+
+    <div class="segment-card">
+      <div class="segment-header">
+        <span class="segment-id">S001: empirical-cognitive</span>
+        <span class="segment-loc">Section I (Introduction, para 1)</span>
+      </div>
+      <div class="claim-box">
+        "The exponential growth of web information has rendered manual browser navigation, cross-tab synthesis, and workflow execution increasingly fragmented and cognitively demanding."
+      </div>
+      <div class="candidates-list">
+    
+        <div class="candidate-card">
+          <div class="candidate-title">
+            <span class="badge badge-strong">strong support</span>
+            <a href="https://doi.org/10.1038/s41562-021-01116-6" target="_blank" style="color: #38bdf8; text-decoration: none;">The computational cost of active information sampling before decision-making under uncertainty</a>
+          </div>
+          <div class="candidate-meta">
+            Petitet, Pierre et al. (2021) · <em>Nature Human Behaviour</em> · Vol: 5, Issue: 7 · DOI: 10.1038/s41562-021-01116-6
+          </div>
+          <div class="candidate-reason">
+            <strong>Evidence Basis & Reasoning:</strong> Directly demonstrates and models the intrinsic computational and cognitive cost of active information sampling across visual sources prior to decision-making under uncertainty.
+          </div>
+          <div class="candidate-advice">
+            <strong>Insertion Guidance:</strong> Insert after &#x27;...cognitively demanding.&#x27; in Section I-A to ground the cognitive friction premise.
+          </div>
+        </div>
+        
+        <div class="candidate-card">
+          <div class="candidate-title">
+            <span class="badge badge-partial">partial support</span>
+            <a href="https://doi.org/10.1038/s41467-025-58228-0" target="_blank" style="color: #38bdf8; text-decoration: none;">Ultrafast fMRI reveals serial queuing of information processing during multitasking in the human brain</a>
+          </div>
+          <div class="candidate-meta">
+            Yue, Qiuhai et al. (2025) · <em>Nature Communications</em> · Vol: 16, Issue: 1 · DOI: 10.1038/s41467-025-58228-0
+          </div>
+          <div class="candidate-reason">
+            <strong>Evidence Basis & Reasoning:</strong> Reveals serial queuing of information processing in human neural circuits during multitasking, supporting why cross-tab context switching creates severe mental fragmentation.
+          </div>
+          <div class="candidate-advice">
+            <strong>Insertion Guidance:</strong> Insert in Section I when discussing cross-tab context switching.
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="segment-card">
+      <div class="segment-header">
+        <span class="segment-id">S002: methodological-foundational</span>
+        <span class="segment-loc">Section II-A (Related Work - LLMs and Augmented Agents)</span>
+      </div>
+      <div class="claim-box">
+        "Augmenting large language models with dynamic tool execution, web search, and digital API integration enables autonomous agents to overcome the limitations of static parametric knowledge."
+      </div>
+      <div class="candidates-list">
+    
+        <div class="candidate-card">
+          <div class="candidate-title">
+            <span class="badge badge-strong">strong support</span>
+            <a href="https://doi.org/10.1038/s41586-023-06792-0" target="_blank" style="color: #38bdf8; text-decoration: none;">Autonomous chemical research with large language models</a>
+          </div>
+          <div class="candidate-meta">
+            Boiko, Daniil A. et al. (2023) · <em>Nature</em> · Vol: 624, Issue: 7992 · DOI: 10.1038/s41586-023-06792-0
+          </div>
+          <div class="candidate-reason">
+            <strong>Evidence Basis & Reasoning:</strong> Landmark Nature study proving that coupling LLMs with dynamic web search, documentation browsing, and physical/digital API execution enables autonomous multi-step problem solving.
+          </div>
+          <div class="candidate-advice">
+            <strong>Insertion Guidance:</strong> Cite in Section II-A alongside ReAct and Toolformer as flagship empirical validation.
+          </div>
+        </div>
+        
+        <div class="candidate-card">
+          <div class="candidate-title">
+            <span class="badge badge-strong">strong support</span>
+            <a href="https://doi.org/10.1038/s41598-026-47696-z" target="_blank" style="color: #38bdf8; text-decoration: none;">Enhancing the capabilities of large language models for API calls through knowledge graphs</a>
+          </div>
+          <div class="candidate-meta">
+            Yang, Ye et al. (2026) · <em>Scientific Reports</em> · Vol: 16, Issue: 1 · DOI: 10.1038/s41598-026-47696-z
+          </div>
+          <div class="candidate-reason">
+            <strong>Evidence Basis & Reasoning:</strong> Validates that ReAct-style agent architectures integrating external API calls and structured external memory substantially reduce hallucinations and improve execution accuracy.
+          </div>
+          <div class="candidate-advice">
+            <strong>Insertion Guidance:</strong> Cite in Section II-A when discussing the Model Context Protocol (MCP) and tool-calling agents.
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="segment-card">
+      <div class="segment-header">
+        <span class="segment-id">S003: interaction-safety</span>
+        <span class="segment-loc">Section III-B & Section IV-E (Action Space Partitioning & Supervisory Control)</span>
+      </div>
+      <div class="claim-box">
+        "Human-in-the-loop oversight and tiered intervention mechanisms balance human agency with autonomous efficiency, mitigating supervisory cognitive fatigue."
+      </div>
+      <div class="candidates-list">
+    
+        <div class="candidate-card">
+          <div class="candidate-title">
+            <span class="badge badge-strong">strong support</span>
+            <a href="https://doi.org/10.1038/s42256-022-00449-9" target="_blank" style="color: #38bdf8; text-decoration: none;">Human autonomy in the age of artificial intelligence</a>
+          </div>
+          <div class="candidate-meta">
+            Prunkl, Carina (2022) · <em>Nature Machine Intelligence</em> · Vol: 4, Issue: 2 · DOI: 10.1038/s42256-022-00449-9
+          </div>
+          <div class="candidate-reason">
+            <strong>Evidence Basis & Reasoning:</strong> Formalizes the ethical and operational requirements for maintaining meaningful human autonomy and veto capability during delegation to autonomous algorithmic systems.
+          </div>
+          <div class="candidate-advice">
+            <strong>Insertion Guidance:</strong> Cite in Section III-B when introducing the Three-Tier Action Risk Gate and cryptographic human approval token.
+          </div>
+        </div>
+        
+        <div class="candidate-card">
+          <div class="candidate-title">
+            <span class="badge badge-partial">partial support</span>
+            <a href="https://doi.org/10.1038/s41562-024-02077-2" target="_blank" style="color: #38bdf8; text-decoration: none;">How human–AI feedback loops alter human perceptual, emotional and social judgements</a>
+          </div>
+          <div class="candidate-meta">
+            Glickman, Moshe et al. (2024) · <em>Nature Human Behaviour</em> · Vol: 9, Issue: 2 · DOI: 10.1038/s41562-024-02077-2
+          </div>
+          <div class="candidate-reason">
+            <strong>Evidence Basis & Reasoning:</strong> Empirically shows how continuous AI interaction loops alter human evaluation thresholds and risk complacency unless checked by explicit supervisory gates.
+          </div>
+          <div class="candidate-advice">
+            <strong>Insertion Guidance:</strong> Cite in Section VI (User Study) to justify why explicit approval on destructive actions is mandatory.
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="segment-card">
+      <div class="segment-header">
+        <span class="segment-id">S004: structural-parsing</span>
+        <span class="segment-loc">Section IV-C & Section V-B (Accessibility Tree Distillation & Representation)</span>
+      </div>
+      <div class="claim-box">
+        "Distilling dense web DOM representations into compact semantic accessibility trees and interactive affordances reduces token consumption while maintaining reasoning fidelity."
+      </div>
+      <div class="candidates-list">
+    
+        <div class="candidate-card">
+          <div class="candidate-title">
+            <span class="badge badge-partial">partial support</span>
+            <a href="https://doi.org/10.1038/s41598-026-55561-2" target="_blank" style="color: #38bdf8; text-decoration: none;">Distilling structural reasoning: efficient semantic parsing via chain-of-thought rationalization and contrastive demonstration selection</a>
+          </div>
+          <div class="candidate-meta">
+            Ahmadpanah, Seyed Hossein (2026) · <em>Scientific Reports</em> · Vol: 16, Issue: 1 · DOI: 10.1038/s41598-026-55561-2
+          </div>
+          <div class="candidate-reason">
+            <strong>Evidence Basis & Reasoning:</strong> Demonstrates that distilling structural representations into compact semantic parses maintains reasoning fidelity while minimizing token consumption and context bloat.
+          </div>
+          <div class="candidate-advice">
+            <strong>Insertion Guidance:</strong> Cite in Section IV-C to contextualize structural semantic compression.
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="segment-card">
+      <div class="segment-header">
+        <span class="segment-id">S005: security-robustness</span>
+        <span class="segment-loc">Section IV-E (Security & Threat Model for Browser Agents)</span>
+      </div>
+      <div class="claim-box">
+        "Autonomous AI agents executing in open web environments face severe adversarial risks including indirect prompt injection and unauthorized state mutation, requiring loopback isolation."
+      </div>
+      <div class="candidates-list">
+    
+        <div class="candidate-card">
+          <div class="candidate-title">
+            <span class="badge badge-background">background support</span>
+            <a href="https://doi.org/10.1038/s42256-019-0116-2" target="_blank" style="color: #38bdf8; text-decoration: none;">Bringing robustness against adversarial attacks</a>
+          </div>
+          <div class="candidate-meta">
+            Pereira, Gean T. et al. (2019) · <em>Nature Machine Intelligence</em> · Vol: 1, Issue: 11 · DOI: 10.1038/s42256-019-0116-2
+          </div>
+          <div class="candidate-reason">
+            <strong>Evidence Basis & Reasoning:</strong> Establishes that deep learning architectures are inherently susceptible to adversarial input perturbations, necessitating architectural boundaries.
+          </div>
+          <div class="candidate-advice">
+            <strong>Insertion Guidance:</strong> Cite in Section IV-E when framing the browser agent threat model.
+          </div>
+        </div>
+        
+        <div class="candidate-card">
+          <div class="candidate-title">
+            <span class="badge badge-partial">partial support</span>
+            <a href="https://doi.org/10.1038/s41467-021-27577-x" target="_blank" style="color: #38bdf8; text-decoration: none;">A machine and human reader study on AI diagnosis model safety under attacks of adversarial images</a>
+          </div>
+          <div class="candidate-meta">
+            Zhou, Qianwei et al. (2021) · <em>Nature Communications</em> · Vol: 12, Issue: 1 · DOI: 10.1038/s41467-021-27577-x
+          </div>
+          <div class="candidate-reason">
+            <strong>Evidence Basis & Reasoning:</strong> Demonstrates that human supervisors fail to detect subtle adversarial perturbations in AI outputs without dedicated automated verification tools.
+          </div>
+          <div class="candidate-advice">
+            <strong>Insertion Guidance:</strong> Cite in Section IV-E to motivate why Shimmy uses cryptographic origin checks rather than relying solely on visual user inspection.
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+    <div class="segment-card">
+      <div class="segment-header">
+        <span class="segment-id">S006: governance-transparency</span>
+        <span class="segment-loc">Section IV (Local-First Audit & Replay Engine)</span>
+      </div>
+      <div class="claim-box">
+        "Recording verifiable execution logs and state mutations enables post-hoc auditability, transparency, and human trust in autonomous agent decision-making."
+      </div>
+      <div class="candidates-list">
+    
+        <div class="candidate-card">
+          <div class="candidate-title">
+            <span class="badge badge-strong">strong support</span>
+            <a href="https://doi.org/10.1038/s42256-026-01183-2" target="_blank" style="color: #38bdf8; text-decoration: none;">Multi-agent AI systems need transparency</a>
+          </div>
+          <div class="candidate-meta">
+            Nature Editorial (2026) · <em>Nature Machine Intelligence</em> · Vol: 8, Issue: 1 · DOI: 10.1038/s42256-026-01183-2
+          </div>
+          <div class="candidate-reason">
+            <strong>Evidence Basis & Reasoning:</strong> Argues that multi-agent systems interacting with external digital infrastructure require verifiable audit trails and state tracking to maintain safety and user trust.
+          </div>
+          <div class="candidate-advice">
+            <strong>Insertion Guidance:</strong> Cite in Section I (Primary Contributions) and Section IV-D when describing the local-first replay engine.
+          </div>
+        </div>
+        
+      </div>
+    </div>
+    
+  </div>
+</body>
+</html>

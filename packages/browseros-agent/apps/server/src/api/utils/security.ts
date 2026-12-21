@@ -40,7 +40,11 @@ export function isLocalhostRequest(c: Context<Env>): boolean {
   if (referer) {
     try {
       const url = new URL(referer)
-      if (!LOOPBACK_HOSTS.has(url.hostname)) {
+      const isLoopback = LOOPBACK_HOSTS.has(url.hostname)
+      const isExtension =
+        url.protocol === 'chrome-extension:' ||
+        url.protocol === 'moz-extension:'
+      if (!isLoopback && !isExtension) {
         return false
       }
     } catch {

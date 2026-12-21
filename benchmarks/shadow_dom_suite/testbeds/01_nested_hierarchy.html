@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Shadow DOM Nested Hierarchy Testbed</title>
+    <style>
+        body { font-family: system-ui, sans-serif; padding: 20px; }
+        .box { border: 1px solid #ccc; padding: 10px; margin: 5px; border-radius: 4px; background: #fafafa; }
+    </style>
+</head>
+<body>
+    <h1>Synthetic Nested Shadow DOM Testbed</h1>
+    <p>This page programmatically generates custom elements nested up to depth N.</p>
+    <div id="root-container"></div>
+
+    <script>
+        class NestedLayer extends HTMLElement {
+            constructor() {
+                super();
+                this.attachShadow({ mode: 'open' });
+            }
+            connectedCallback() {
+                const depth = parseInt(this.getAttribute('depth') || '1');
+                const maxDepth = parseInt(this.getAttribute('max-depth') || '8');
+                
+                let innerContent = '';
+                if (depth < maxDepth) {
+                    innerContent = `<nested-layer depth="${depth + 1}" max-depth="${maxDepth}"></nested-layer>`;
+                } else {
+                    innerContent = `
+                        <div class="leaf-node">
+                            <label for="target-input-depth-${depth}">Input at Depth ${depth}:</label>
+                            <input id="target-input-depth-${depth}" type="text" placeholder="Deep secret ${depth}" data-target="nested-input" />
+                            <button id="target-btn-depth-${depth}" data-target="nested-btn" onclick="window.clickedTarget=true">Execute Action ${depth}</button>
+                            <span id="click-feedback">Unclicked</span>
+                        </div>
+                    `;
+                }
+
+                this.shadowRoot.innerHTML = `
+                    <style>
+                        .layer { border-left: 3px solid #3b82f6; padding: 8px; margin: 4px; background: rgba(59, 130, 246, 0.05); }
+                        .leaf-node { background: #e0f2fe; padding: 10px; border-radius: 4px; margin-top: 5px; }
+                        button { background: #2563eb; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+                    </style>
+                    <div class="layer">
+                        <strong>Shadow Boundary Level ${depth}</strong>
+                        ${innerContent}
+                    </div>
+                `;
+
+                const btn = this.shadowRoot.querySelector('button');
+                if (btn) {
+                    btn.addEventListener('click', () => {
+                        const fb = this.shadowRoot.querySelector('#click-feedback');
+                        if (fb) fb.innerText = 'CLICKED_SUCCESSFULLY';
+                        window.lastClickDepth = depth;
+                    });
+                }
+            }
+        }
+        customElements.define('nested-layer', NestedLayer);
+
+        function buildHierarchy(maxDepth) {
+            const container = document.getElementById('root-container');
+            container.innerHTML = '';
+            const rootLayer = document.createElement('nested-layer');
+            rootLayer.setAttribute('depth', '1');
+            rootLayer.setAttribute('max-depth', maxDepth.toString());
+            container.appendChild(rootLayer);
+        }
+
+        // Default to depth 4, configurable via URL query ?depth=N
+        const urlParams = new URLSearchParams(window.location.search);
+        const targetDepth = parseInt(urlParams.get('depth') || '4');
+        buildHierarchy(targetDepth);
+    </script>
+</body>
+</html>

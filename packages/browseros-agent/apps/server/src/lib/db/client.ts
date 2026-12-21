@@ -90,6 +90,8 @@ export function openBrowserOsDatabase(options: OpenDbOptions): DbHandle {
   sqlite.exec('PRAGMA journal_mode = WAL')
   sqlite.exec('PRAGMA foreign_keys = ON')
 
+  ensureSchemaCompatibility(sqlite)
+
   const db = drizzle(sqlite, { schema })
   if (options.runMigrations !== false) {
     if (migrationsDir) {
@@ -261,6 +263,24 @@ function isDrizzleJournal(
         typeof entry.tag === 'string',
     )
   )
+}
+
+function ensureSchemaCompatibility(sqlite: BunDatabase): void {
+  const checkAndAddColumn = (table: string, column: string, type: string) => {
+    try {
+      const columns = sqlite
+        .query<{ name: string }, []>(`PRAGMA table_info(${table})`)
+        .all()
+      if (columns.length > 0 && !columns.some((c) => c.name === column)) {
+        sqlite.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`)
+      }
+    } catch {}
+  }
+
+  checkAndAddColumn('providers', 'profile_id', 'text')
+  checkAndAddColumn('providers', 'headers', 'text')
+  checkAndAddColumn('scheduled_jobs', 'profile_id', 'text')
+  checkAndAddColumn('scheduled_job_runs', 'profile_id', 'text')
 }
 
 /** Creates the current schema when packaged builds lack migration files, and marks those migrations applied. */

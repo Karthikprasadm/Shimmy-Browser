@@ -94,7 +94,7 @@ mod tests {
     #[test]
     fn harness_skills_embedded_resource_is_a_self_contained_operating_guide()
     -> Result<(), Box<dyn std::error::Error>> {
-        let content = embedded_browserclaw_skill();
+        let content = embedded_browserclaw_skill().replace("\r\n", "\n");
         assert!(content.starts_with("---\nname: browseros-neo\n"));
         assert!(content.contains("description:"));
         assert!(content.contains("use BrowserOS neo's tools"));

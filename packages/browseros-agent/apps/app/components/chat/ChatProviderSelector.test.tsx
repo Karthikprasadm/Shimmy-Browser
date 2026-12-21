@@ -39,7 +39,7 @@ describe('groupProviderOptions', () => {
     expect(groupProviderOptions(options)).toEqual([
       {
         key: 'llm',
-        label: 'Sup agent + your LLM',
+        label: 'Shimmy + your LLM',
         options: [options[0], options[1]],
       },
       {

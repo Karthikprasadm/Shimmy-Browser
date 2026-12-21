@@ -55,7 +55,7 @@ export function InstallExtensionDialog({
         <div className="flex flex-col sm:flex-row">
           <nav className="shrink-0 border-border-2 border-b bg-bg-sunken px-5 py-5 sm:w-60 sm:border-r sm:border-b-0">
             <DialogTitle className="font-semibold text-[15px] text-ink leading-snug">
-              Install BrowserOS neo
+              Install Shimmy
             </DialogTitle>
             <DialogDescription className="mt-1 text-[12px] text-ink-3 leading-snug">
               {COWORK_REQUIREMENT_LINE}

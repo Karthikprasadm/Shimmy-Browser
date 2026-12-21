@@ -176,7 +176,7 @@ function fromApiCallError(
       title: 'Daily limit reached',
       message: safeMessage(
         error.message,
-        'You have used all your BrowserOS credits. They reset at midnight UTC.',
+        'You have used all your Shimmy credits. They reset at midnight UTC.',
       ),
       retryable: false,
       docsUrl: USAGE_PAGE_URL,

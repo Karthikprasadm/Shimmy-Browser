@@ -74,13 +74,24 @@ describe('createApiRoutes', () => {
     })
   })
 
-  it('mounts the canonical system shutdown route', async () => {
+  it('mounts the canonical system shutdown route with trusted app origin', async () => {
     const onShutdown = mock(() => {})
-    const response = await createTestApp(undefined, onShutdown).request(
+    const app = createTestApp(undefined, onShutdown)
+
+    const blocked = await app.request('/system/shutdown', { method: 'POST' })
+    expect(blocked.status).toBe(403)
+    expect(onShutdown).not.toHaveBeenCalled()
+
+    const response = await app.request(
       '/system/shutdown',
       {
         method: 'POST',
+        headers: {
+          Host: 'localhost',
+          Origin: 'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk',
+        },
       },
+      localServer,
     )
 
     expect(response.status).toBe(200)
@@ -91,13 +102,24 @@ describe('createApiRoutes', () => {
     expect(onShutdown).toHaveBeenCalledTimes(1)
   })
 
-  it('keeps the shutdown compatibility route', async () => {
+  it('keeps the shutdown compatibility route with trusted app origin', async () => {
     const onShutdown = mock(() => {})
-    const response = await createTestApp(undefined, onShutdown).request(
+    const app = createTestApp(undefined, onShutdown)
+
+    const blocked = await app.request('/shutdown', { method: 'POST' })
+    expect(blocked.status).toBe(403)
+    expect(onShutdown).not.toHaveBeenCalled()
+
+    const response = await app.request(
       '/shutdown',
       {
         method: 'POST',
+        headers: {
+          Host: 'localhost',
+          Origin: 'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk',
+        },
       },
+      localServer,
     )
 
     expect(response.status).toBe(200)

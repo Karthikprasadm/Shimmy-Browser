@@ -25,6 +25,7 @@ func TestGenerateUUID(t *testing.T) {
 func TestLoadBrowserosID(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("HOME", tmp)
+	t.Setenv("USERPROFILE", tmp)
 
 	// No server.json → empty
 	if got := loadBrowserosID(); got != "" {
@@ -84,6 +85,7 @@ func TestLoadOrCreateInstallID(t *testing.T) {
 func TestResolveDistinctID_PrefersBrowserosID(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("HOME", tmp)
+	t.Setenv("USERPROFILE", tmp)
 	t.Setenv("XDG_CONFIG_HOME", tmp)
 
 	// Write server.json with browseros_id
@@ -101,6 +103,7 @@ func TestResolveDistinctID_PrefersBrowserosID(t *testing.T) {
 func TestResolveDistinctID_FallsBackToInstallID(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("HOME", tmp)
+	t.Setenv("USERPROFILE", tmp)
 	t.Setenv("XDG_CONFIG_HOME", tmp)
 
 	// No server.json → should generate install_id

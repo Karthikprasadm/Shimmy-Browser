@@ -1,8 +1,8 @@
 /** Alt text for brand image assets (`public/brand/wordmark.png`, `public/icon/*.png`). */
-export const PRODUCT_LOGO_ALT = 'Shimmy-Browser' as const
+export const PRODUCT_LOGO_ALT = 'Shimmy' as const
 
 /** Visible wordmark next to logo (header, onboarding, etc.). */
-export const PRODUCT_DISPLAY_NAME = 'Shimmy-Browser' as const
+export const PRODUCT_DISPLAY_NAME = 'Shimmy' as const
 
 const WORDMARK_PATH = 'brand/wordmark.png' as const
 

@@ -49,7 +49,7 @@ export function Skills() {
             Tasks
           </h1>
           <p className="text-ink-2 text-sm">
-            Skills BrowserOS neo linked into your coding agents. Re-run one by
+            Skills Shimmy linked into your coding agents. Re-run one by
             name.
           </p>
         </div>
@@ -66,7 +66,7 @@ export function Skills() {
 
       {isError ? (
         <SkillsNotice>
-          Could not load your tasks. Check that BrowserOS neo is running and try
+          Could not load your tasks. Check that Shimmy is running and try
           again.
         </SkillsNotice>
       ) : isLoading ? (
@@ -212,8 +212,8 @@ function SkillsEmpty() {
       <div className="flex flex-col gap-1">
         <p className="font-semibold text-base text-ink">No tasks yet</p>
         <p className="mx-auto max-w-md text-ink-2 text-sm">
-          When your coding agent saves a repeatable browser task with BrowserOS
-          neo, it shows up here, linked into your agents and re-runnable by
+          When your coding agent saves a repeatable browser task with Shimmy,
+          it shows up here, linked into your agents and re-runnable by
           name. You can also write one yourself.
         </p>
       </div>

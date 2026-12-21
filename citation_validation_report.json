@@ -1,0 +1,93 @@
+{
+  "filepath": "D:\\Shimmy-Browser\\shimmy_references.bib",
+  "total_entries": 18,
+  "valid_entries": 18,
+  "errors": [],
+  "warnings": [
+    {
+      "type": "missing_recommended_field",
+      "field": "volume",
+      "severity": "medium",
+      "message": "Entry mialon: Missing recommended field \"volume\"",
+      "entry": "mialon"
+    },
+    {
+      "type": "missing_recommended_field",
+      "field": "pages",
+      "severity": "medium",
+      "message": "Entry mialon: Missing recommended field \"pages\"",
+      "entry": "mialon"
+    },
+    {
+      "type": "missing_recommended_field",
+      "field": "pages",
+      "severity": "medium",
+      "message": "Entry react: Missing recommended field \"pages\"",
+      "entry": "react"
+    },
+    {
+      "type": "missing_recommended_field",
+      "field": "volume",
+      "severity": "medium",
+      "message": "Entry webgpt: Missing recommended field \"volume\"",
+      "entry": "webgpt"
+    },
+    {
+      "type": "missing_recommended_field",
+      "field": "pages",
+      "severity": "medium",
+      "message": "Entry webgpt: Missing recommended field \"pages\"",
+      "entry": "webgpt"
+    },
+    {
+      "type": "missing_recommended_field",
+      "field": "pages",
+      "severity": "medium",
+      "message": "Entry webarena: Missing recommended field \"pages\"",
+      "entry": "webarena"
+    },
+    {
+      "type": "missing_recommended_field",
+      "field": "pages",
+      "severity": "medium",
+      "message": "Entry agentbench: Missing recommended field \"pages\"",
+      "entry": "agentbench"
+    },
+    {
+      "type": "missing_recommended_field",
+      "field": "pages",
+      "severity": "medium",
+      "message": "Entry browsergym: Missing recommended field \"pages\"",
+      "entry": "browsergym"
+    }
+  ],
+  "duplicates": [],
+  "venue_standard_checked": null,
+  "min_count_checked": null,
+  "manuscript_results": {
+    "checked": true,
+    "manuscript_filepath": "D:\\Shimmy-Browser\\shimmy_revised.tex",
+    "cited_keys": [
+      "brown",
+      "electron",
+      "mind2web",
+      "chromium",
+      "webshop",
+      "react",
+      "survey",
+      "vaswani",
+      "toolformer",
+      "webgpt",
+      "agentbench",
+      "osworld",
+      "webarena",
+      "mcp",
+      "browsergym",
+      "mialon",
+      "lewis",
+      "visualwebarena"
+    ],
+    "missing_keys": [],
+    "unused_keys": []
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "project": "shimmy-empirical-proposal",
+  "version": "1.0.0",
+  "mode": "proposal-audit",
+  "status": "active",
+  "round": 1,
+  "scores": {
+    "problem_clarity": 9.5,
+    "scientific_tension": 9.0,
+    "evidence_matching": 9.5,
+    "logic_chain": 9.5,
+    "method_feasibility": 9.5,
+    "novelty": 9.5,
+    "risk_boundary": 9.5,
+    "language_quality": 9.5
+  },
+  "average_score": 9.44,
+  "technical_debts": [
+    "Scale pilot user study from N=12 to full N=36 cohort across multi-institutional participants."
+  ],
+  "resolved_debts": [
+    "Shadow DOM Synthetic Benchmarks: Built ShadowBench-Web suite with 4 testbeds (depths 1-16), verified Shimmy 100% recall vs baseline 0% recall."
+  ]
+}

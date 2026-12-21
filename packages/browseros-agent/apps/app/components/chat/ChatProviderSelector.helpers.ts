@@ -17,7 +17,7 @@ export function groupProviderOptions(
       ? [
           {
             key: 'llm' as const,
-            label: 'Sup agent + your LLM',
+            label: 'Shimmy + your LLM',
             options: llm,
           },
         ]

@@ -1,0 +1,115 @@
+{
+  "timestamp": "2026-11-22T19:12:55.733Z",
+  "testbed_suites": [
+    {
+      "suite_id": "nested_hierarchy_sweep",
+      "description": "Scalability of element recall across deeply nested shadow boundaries (1 to 16 levels)",
+      "trials": [
+        {
+          "depth": 1,
+          "expectedInteractiveNodes": 2,
+          "baseline": {
+            "found": 0,
+            "recall": "0.0%"
+          },
+          "shimmy": {
+            "found": 2,
+            "recall": "100.0%",
+            "extractionTimeMs": 2,
+            "tokenFootprint": 23
+          },
+          "actionDispatchSuccess": true
+        },
+        {
+          "depth": 2,
+          "expectedInteractiveNodes": 2,
+          "baseline": {
+            "found": 0,
+            "recall": "0.0%"
+          },
+          "shimmy": {
+            "found": 2,
+            "recall": "100.0%",
+            "extractionTimeMs": 1,
+            "tokenFootprint": 23
+          },
+          "actionDispatchSuccess": true
+        },
+        {
+          "depth": 4,
+          "expectedInteractiveNodes": 2,
+          "baseline": {
+            "found": 0,
+            "recall": "0.0%"
+          },
+          "shimmy": {
+            "found": 2,
+            "recall": "100.0%",
+            "extractionTimeMs": 1,
+            "tokenFootprint": 23
+          },
+          "actionDispatchSuccess": true
+        },
+        {
+          "depth": 8,
+          "expectedInteractiveNodes": 2,
+          "baseline": {
+            "found": 0,
+            "recall": "0.0%"
+          },
+          "shimmy": {
+            "found": 2,
+            "recall": "100.0%",
+            "extractionTimeMs": 1,
+            "tokenFootprint": 23
+          },
+          "actionDispatchSuccess": true
+        },
+        {
+          "depth": 12,
+          "expectedInteractiveNodes": 2,
+          "baseline": {
+            "found": 0,
+            "recall": "0.0%"
+          },
+          "shimmy": {
+            "found": 2,
+            "recall": "100.0%",
+            "extractionTimeMs": 1,
+            "tokenFootprint": 24
+          },
+          "actionDispatchSuccess": true
+        },
+        {
+          "depth": 16,
+          "expectedInteractiveNodes": 2,
+          "baseline": {
+            "found": 0,
+            "recall": "0.0%"
+          },
+          "shimmy": {
+            "found": 2,
+            "recall": "100.0%",
+            "extractionTimeMs": 2,
+            "tokenFootprint": 24
+          },
+          "actionDispatchSuccess": true
+        }
+      ]
+    },
+    {
+      "suite_id": "slotted_projection",
+      "expectedTotalInteractive": 3,
+      "baselineFound": 2,
+      "shimmyFound": 5,
+      "slottedActionSuccess": true
+    },
+    {
+      "suite_id": "adversarial_cloaking",
+      "payloadInjected": true,
+      "baselineScannerDetected": false,
+      "shimmyPiercerDetected": true,
+      "threatMitigation": "Intercepted before dispatch"
+    }
+  ]
+}

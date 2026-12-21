@@ -8,6 +8,7 @@ import { and, eq, ne, sql } from 'drizzle-orm'
 import type { AnySQLiteColumn } from 'drizzle-orm/sqlite-core'
 import { getDb } from '../db'
 import { type NewProviderRow, type ProviderRow, providers } from '../db/schema'
+import { decryptSecret, encryptSecret } from './secret-box'
 
 /**
  * Every column except the four that hold secrets, plus flags saying whether
@@ -125,13 +126,33 @@ async function get(id: string): Promise<PublicProviderRow | null> {
   return row ?? null
 }
 
+function encryptRowCredentials<T extends Partial<ProviderUpsert>>(row: T): T {
+  const next: Record<string, unknown> = { ...row }
+  for (const field of CREDENTIAL_FIELDS) {
+    if (typeof next[field] === 'string') {
+      next[field] = encryptSecret(next[field] as string)
+    }
+  }
+  return next as T
+}
+
+function decryptRowCredentials(row: ProviderRow): ProviderRow {
+  const next: Record<string, unknown> = { ...row }
+  for (const field of CREDENTIAL_FIELDS) {
+    if (typeof next[field] === 'string') {
+      next[field] = decryptSecret(next[field] as string)
+    }
+  }
+  return next as ProviderRow
+}
+
 async function getWithCredentials(id: string): Promise<ProviderRow | null> {
   const [row] = await getDb()
     .select()
     .from(providers)
     .where(eq(providers.id, id))
     .limit(1)
-  return row ?? null
+  return row ? decryptRowCredentials(row) : null
 }
 
 const CREDENTIAL_FIELDS = [
@@ -166,7 +187,7 @@ function withoutAbsentCredentials<T extends Record<string, unknown>>(
 
 async function upsert(row: ProviderUpsert): Promise<ProviderRow> {
   const now = Date.now()
-  const values = { ...row, kind: 'llm' as const }
+  const values = encryptRowCredentials({ ...row, kind: 'llm' as const })
   const [saved] = await getDb()
     .insert(providers)
     .values({ ...values, createdAt: row.createdAt ?? now, updatedAt: now })
@@ -183,26 +204,26 @@ async function upsert(row: ProviderUpsert): Promise<ProviderRow> {
       },
     })
     .returning()
-  return saved
+  return decryptRowCredentials(saved)
 }
 
 async function insertIfAbsent(
   row: ProviderUpsert,
 ): Promise<ProviderRow | null> {
   const now = Date.now()
+  const encrypted = encryptRowCredentials({ ...row, kind: 'llm' as const })
   // onConflictDoNothing returns no row on conflict, so the absent/present
   // decision and the write are one statement rather than a select then insert.
   const [saved] = await getDb()
     .insert(providers)
     .values({
-      ...row,
-      kind: 'llm' as const,
+      ...encrypted,
       createdAt: row.createdAt ?? now,
       updatedAt: now,
     })
     .onConflictDoNothing({ target: providers.id })
     .returning()
-  return saved ?? null
+  return saved ? decryptRowCredentials(saved) : null
 }
 
 async function remove(id: string): Promise<boolean> {
@@ -228,7 +249,7 @@ async function getDefaultWithCredentials(): Promise<ProviderRow | null> {
     .from(providers)
     .where(eq(providers.isDefault, true))
     .limit(1)
-  return row ?? null
+  return row ? decryptRowCredentials(row) : null
 }
 
 async function setDefault(id: string): Promise<boolean> {

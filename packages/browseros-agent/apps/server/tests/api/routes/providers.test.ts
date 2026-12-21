@@ -197,6 +197,50 @@ describe('llm provider routes', () => {
     ).toBe(404)
   })
 
+  it('does not echo stored credentials in PUT responses', async () => {
+    const { store, rows } = memoryStore()
+    const publicStore: ProviderStore = {
+      ...store,
+      get: async (id) => {
+        const record = rows.get(id)
+        if (!record) return null
+        const {
+          apiKey,
+          accessKeyId,
+          secretAccessKey,
+          sessionToken,
+          ...publicFields
+        } = record
+        return {
+          ...publicFields,
+          hasApiKey: Boolean(apiKey),
+          hasAccessKeyId: Boolean(accessKeyId),
+          hasSecretAccessKey: Boolean(secretAccessKey),
+          hasSessionToken: Boolean(sessionToken),
+        } as never
+      },
+    }
+    const routes = createProvidersRoutes({ store: publicStore })
+    const response = await routes.request(`/${PROVIDER_ID}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...body,
+        apiKey: 'sk-secret',
+        secretAccessKey: 'aws-secret',
+      }),
+    })
+    expect(response.status).toBe(200)
+    const json = (await response.json()) as {
+      provider: Record<string, unknown>
+    }
+    expect(json.provider.apiKey).toBeUndefined()
+    expect(json.provider.secretAccessKey).toBeUndefined()
+    expect(json.provider.hasApiKey).toBe(true)
+    expect(json.provider.hasSecretAccessKey).toBe(true)
+    expect(rows.get(PROVIDER_ID)?.apiKey).toBe('sk-secret')
+  })
+
   // Credentials are the reason this table exists rather than staying remote.
   it('round-trips credentials, which the cloud never carried', async () => {
     const { store, rows } = memoryStore()

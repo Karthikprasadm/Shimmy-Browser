@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "typeRoots": ["../packages/browseros-agent/node_modules/@types"],
+    "types": ["bun", "node"]
+  },
+  "include": ["./*.ts"]
+}

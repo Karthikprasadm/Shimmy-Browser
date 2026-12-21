@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  */
 
+import { createBrowserOSOnboardingBridge } from '@browseros/shared/onboarding/browseros-onboarding-bridge'
 import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Form } from '@/components/ui/form'
@@ -12,7 +13,6 @@ import {
   type BrowserOSImportStatus,
   type BrowserOSOnboardingState,
 } from './browseros-onboarding-api'
-import { createBrowserOSOnboardingBridge } from './browseros-onboarding-bridge'
 import { OnboardingShell } from './components/OnboardingShell'
 import {
   importSourceSelectionChangeFor,

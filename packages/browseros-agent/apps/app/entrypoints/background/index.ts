@@ -1,6 +1,7 @@
-import { WebExtensionBlocker } from '@ghostery/adblocker-webextension'
 import { registerDiagnostics } from '@browseros/diagnostics/extension'
 import { storage } from '@wxt-dev/storage'
+import { initializeAdblocker } from '@/lib/adblock/shimmy-adblock'
+import { markRestorePending } from '@/lib/browseros/activeSessionStorage'
 import { Capabilities } from '@/lib/browseros/capabilities'
 import { createConversationPanelBroker } from '@/lib/browseros/conversationPanelBroker.browser'
 import {
@@ -16,7 +17,6 @@ import {
   SHIMMY_SIDEPANEL_LAST_TAB_KEY,
   toggleSidePanel,
 } from '@/lib/browseros/toggleSidePanel'
-import { markRestorePending } from '@/lib/browseros/activeSessionStorage'
 import { checkAndShowChangelog } from '@/lib/changelog/changelog-notifier'
 import { setupLlmProvidersBackupToBrowserOS } from '@/lib/llm-providers/storage'
 import { fetchMcpTools } from '@/lib/mcp/client'
@@ -42,6 +42,7 @@ const BROWSEROS_ONBOARDING_URL = chrome.runtime.getURL('app.html#/onboarding')
 const BROWSEROS_APP_URL_PREFIX = chrome.runtime.getURL('app.html')
 const BROWSEROS_INTERNAL_URL_PREFIX = 'chrome://browseros/'
 
+// biome-ignore lint/correctness/noUnusedVariables: kept for startup placeholder check
 function shouldReplaceWithBrowserOSHome(url?: string): boolean {
   if (!url) return true
   if (url.startsWith('chrome-extension://') && !isBrowserOSAppUrl(url)) {
@@ -122,7 +123,9 @@ async function redirectTabToShimmyHomeIfNeeded(
     isGenericNewTabUrl(candidate) ||
     ((candidate === '' || candidate === 'about:blank') && openerTabId == null)
   ) {
-    await chrome.tabs.update(tabId, { url: BROWSEROS_HOME_URL }).catch(() => null)
+    await chrome.tabs
+      .update(tabId, { url: BROWSEROS_HOME_URL })
+      .catch(() => null)
   }
 }
 
@@ -169,10 +172,7 @@ async function ensureShimmyHomeTabOnStartup() {
     preferredTab = { ...preferredTab, url: BROWSEROS_HOME_URL }
   }
 
-  if (
-    preferredTab.id &&
-    shouldResetAppTabToHomeOnStartup(preferredTab.url)
-  ) {
+  if (preferredTab.id && shouldResetAppTabToHomeOnStartup(preferredTab.url)) {
     await chrome.tabs
       .update(preferredTab.id, {
         url: BROWSEROS_HOME_URL,
@@ -255,34 +255,8 @@ export default defineBackground(() => {
     if (tab.id !== undefined) preparePanel(tab.id)
   })
 
-  // Initialize adblocker using precompiled binary rules (fallback to text parser if missing)
-  try {
-    fetch(chrome.runtime.getURL('easylist.bin'))
-      .then((r) => {
-        if (!r.ok) throw new Error('Binary rules unavailable')
-        return r.arrayBuffer()
-      })
-      .then((buffer) => {
-        try {
-          const blocker = WebExtensionBlocker.deserialize(new Uint8Array(buffer))
-          // biome-ignore lint/suspicious/noExplicitAny: compatibility
-          blocker.enableBlockingInBrowser(chrome as any)
-        } catch {}
-      })
-      .catch(() => {
-        // Fallback to text parsing
-        fetch(chrome.runtime.getURL('easylist.txt'))
-          .then((r) => r.text())
-          .then((text) => {
-            try {
-              const blocker = WebExtensionBlocker.parse(text)
-              // biome-ignore lint/suspicious/noExplicitAny: compatibility
-              blocker.enableBlockingInBrowser(chrome as any)
-            } catch {}
-          })
-          .catch(() => null)
-      })
-  } catch {}
+  // Initialize adblocker using brave/adblock-rust WASM (fallback to Ghostery if unavailable)
+  void initializeAdblocker()
 
   Capabilities.initialize().catch(() => null)
   setupLlmProvidersBackupToBrowserOS()
@@ -298,12 +272,6 @@ export default defineBackground(() => {
 
   /** Keep the AI side panel open when automation changes the active tab (CDP). */
   chrome.tabs.onActivated.addListener((activeInfo) => {
-    const previousTabId = (
-      activeInfo as Parameters<
-        Parameters<typeof chrome.tabs.onActivated.addListener>[0]
-      >[0] & { previousTabId?: number }
-    ).previousTabId
-
     chrome.storage.session
       .get([SHIMMY_AGENT_SIDEPANEL_BUSY_KEY, SHIMMY_SIDEPANEL_LAST_TAB_KEY])
       .then((v) => {

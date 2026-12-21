@@ -130,8 +130,20 @@ describe('createApiRoutes', () => {
     expect(onShutdown).toHaveBeenCalledTimes(1)
   })
 
-  it('preserves the OAuth unavailable fallback', async () => {
-    const response = await createTestApp().request('/oauth/openai/status')
+  it('preserves the OAuth unavailable fallback behind app-origin auth', async () => {
+    const app = createTestApp()
+    expect((await app.request('/oauth/openai/status')).status).toBe(403)
+
+    const response = await app.request(
+      '/oauth/openai/status',
+      {
+        headers: {
+          Host: 'localhost',
+          Origin: 'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk',
+        },
+      },
+      localServer,
+    )
 
     expect(response.status).toBe(503)
     await expect(response.json()).resolves.toEqual({
@@ -139,15 +151,60 @@ describe('createApiRoutes', () => {
     })
   })
 
-  it('mounts the MCP manager routes', async () => {
-    const response = await createTestApp().request('/mcp-manager/agents')
+  it('keeps Klavis routes behind app-origin auth', async () => {
+    const app = createTestApp()
+    expect((await app.request('/klavis/servers')).status).toBe(403)
+  })
+
+  it('mounts the MCP manager routes behind app-origin auth', async () => {
+    const app = createTestApp()
+    expect((await app.request('/mcp-manager/agents')).status).toBe(403)
+
+    const response = await app.request(
+      '/mcp-manager/agents',
+      {
+        headers: {
+          Host: 'localhost',
+          Origin: 'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk',
+        },
+      },
+      localServer,
+    )
 
     expect(response.status).toBe(200)
     await expect(response.json()).resolves.toEqual({ agents: [] })
   })
 
+  it('rejects non-loopback mcpUrl in MCP manager install requests', async () => {
+    const app = createTestApp()
+    const response = await app.request(
+      '/mcp-manager/agents/claude/install',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Host: 'localhost',
+          Origin: 'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk',
+        },
+        body: JSON.stringify({ mcpUrl: 'https://evil.example/mcp' }),
+      },
+      localServer,
+    )
+
+    expect(response.status).toBe(400)
+  })
+
   it('serves the tool catalogue for the settings UI', async () => {
-    const response = await createTestApp().request('/mcp-manager/tools')
+    const response = await createTestApp().request(
+      '/mcp-manager/tools',
+      {
+        headers: {
+          Host: 'localhost',
+          Origin: 'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk',
+        },
+      },
+      localServer,
+    )
 
     expect(response.status).toBe(200)
     const body = (await response.json()) as {

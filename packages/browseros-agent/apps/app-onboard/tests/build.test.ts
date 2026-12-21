@@ -88,10 +88,20 @@ describe('app onboard resources archive', () => {
     }
 
     const zipListing = await collectProcess(
-      Bun.spawn(['unzip', '-l', zipPath], {
-        stdout: 'pipe',
-        stderr: 'pipe',
-      }),
+      process.platform === 'win32'
+        ? Bun.spawn(
+            [
+              'powershell',
+              '-NoProfile',
+              '-Command',
+              `Add-Type -AssemblyName System.IO.Compression.FileSystem; $z = [System.IO.Compression.ZipFile]::OpenRead('${zipPath.replaceAll("'", "''")}'); try { $z.Entries | ForEach-Object { $_.FullName -replace '\\\\', '/' } } finally { $z.Dispose() }`,
+            ],
+            { stdout: 'pipe', stderr: 'pipe' },
+          )
+        : Bun.spawn(['unzip', '-l', zipPath], {
+            stdout: 'pipe',
+            stderr: 'pipe',
+          }),
     )
     assert.strictEqual(
       zipListing.exitCode,

@@ -12,6 +12,7 @@
       "!.scripts",
       "!**/*.svg",
       "!packages/claw-api/src/generated",
+      "!apps/app/lib/adblock/pkg",
       "!contracts/claw-mcp/fixtures/pages",
       "!crates/browseros-core/tests/data/captured",
       "!apps/server/src/lib/db/migrations"

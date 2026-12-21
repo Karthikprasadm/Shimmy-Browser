@@ -91,10 +91,13 @@ export function createProvidersRoutes(options: { store?: ProviderStore } = {}) {
         zValidator('param', IdParamSchema),
         zValidator('json', UpsertProviderSchema),
         async (c) => {
-          const provider = await store.upsert({
+          const saved = await store.upsert({
             ...c.req.valid('json'),
             id: c.req.valid('param').providerId,
           })
+          // Return the public projection so stored credentials are never echoed
+          // back in HTTP responses.
+          const provider = await store.get(saved.id)
           return c.json({ provider })
         },
       )

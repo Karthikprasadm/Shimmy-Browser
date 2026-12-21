@@ -104,6 +104,9 @@ export function createApiRoutes(deps: CreateApiRoutesDeps): Hono<Env> {
       .route('/health', createHealthRoute({ browser }))
       .route('/shutdown', createShutdownRoute({ onShutdown: shutdownHandler }))
       .route('/status', createStatusRoute({ browser, activity }))
+      .use('/oauth/*', requireTrustedAppOrigin())
+      .use('/klavis/*', requireTrustedAppOrigin())
+      .use('/mcp-manager/*', requireTrustedAppOrigin())
       .route('/oauth', oauthRoutes(tokenManager))
       .route('/klavis', createKlavisRoutes({ klavis }))
       .route(

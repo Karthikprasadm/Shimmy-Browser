@@ -84,6 +84,10 @@ export default defineConfig({
       'webRequestBlocking',
     ],
     host_permissions: ['http://127.0.0.1/*', '<all_urls>'],
+    content_security_policy: {
+      extension_pages:
+        "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';",
+    },
   },
   vite: () => ({
     build: {

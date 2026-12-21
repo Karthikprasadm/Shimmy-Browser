@@ -14,6 +14,7 @@ import {
   uninstallFrom,
 } from '../../lib/mcp-manager'
 import type { KlavisService } from '../services/klavis'
+import { LOOPBACK_HOSTS } from '../utils/cors'
 
 interface McpManagerRouteOptions {
   /**
@@ -36,9 +37,27 @@ interface McpManagerRouteOptions {
   klavis?: KlavisService
 }
 
+function isLoopbackHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return (
+      (url.protocol === 'http:' || url.protocol === 'https:') &&
+      LOOPBACK_HOSTS.has(url.hostname)
+    )
+  } catch {
+    return false
+  }
+}
+
 const InstallBodySchema = z
   .object({
-    mcpUrl: z.string().url().optional(),
+    mcpUrl: z
+      .string()
+      .url()
+      .refine(isLoopbackHttpUrl, {
+        message: 'mcpUrl must be an http(s) loopback URL.',
+      })
+      .optional(),
   })
   .partial()
 

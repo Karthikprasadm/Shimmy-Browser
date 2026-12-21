@@ -21,15 +21,22 @@ const { values } = parseArgs({
   },
 })
 
+function requireArg(name: string, value: string | undefined): string {
+  if (!value) {
+    throw new Error(`Missing required argument --${name}`)
+  }
+  return value
+}
+
 const cdpPort = Number(values['cdp-port'])
 const serverUrl = values['server-url']
-const startUrl = values['start-url']
-const goal = values.goal
+const startUrl = requireArg('start-url', values['start-url'])
+const goal = requireArg('goal', values.goal)
 const maxSteps = Number(values['max-steps'])
 const timeoutMs = Number(values['timeout-sec']) * 1000
-const cdpLogPath = values['cdp-log']
-const transcriptPath = values.transcript
-const runId = values['run-id']
+const cdpLogPath = requireArg('cdp-log', values['cdp-log'])
+const transcriptPath = requireArg('transcript', values.transcript)
+const runId = requireArg('run-id', values['run-id'])
 
 function extractTokenUsage(line: string): { prompt: number; completion: number } {
   const payload = line.startsWith('data:') ? line.slice(5).trim() : line

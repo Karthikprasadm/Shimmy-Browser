@@ -6,11 +6,7 @@
 
 import type { Context } from 'hono'
 import type { Env } from '../types'
-import {
-  extractOriginFromUrl,
-  isAllowedOrigin,
-  LOOPBACK_HOSTS,
-} from './cors'
+import { extractOriginFromUrl, isAllowedOrigin, LOOPBACK_HOSTS } from './cors'
 
 const LOCALHOST_ADDRESSES = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1'])
 
@@ -44,8 +40,7 @@ export function isLocalhostRequest(c: Context<Env>): boolean {
   if (referer) {
     try {
       const url = new URL(referer)
-      const isLoopback = LOOPBACK_HOSTS.has(url.hostname)
-      if (!isLoopback && !isAllowedOrigin(extractOriginFromUrl(url))) {
+      if (!isAllowedOrigin(extractOriginFromUrl(url))) {
         return false
       }
     } catch {

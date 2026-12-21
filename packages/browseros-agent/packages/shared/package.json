@@ -90,6 +90,18 @@
     "./sentry/sanitize": {
       "types": "./src/sentry/sanitize.ts",
       "default": "./src/sentry/sanitize.ts"
+    },
+    "./onboarding/browseros-onboarding-api": {
+      "types": "./src/onboarding/browseros-onboarding-api.ts",
+      "default": "./src/onboarding/browseros-onboarding-api.ts"
+    },
+    "./onboarding/mock-import-sources": {
+      "types": "./src/onboarding/mock-import-sources.ts",
+      "default": "./src/onboarding/mock-import-sources.ts"
+    },
+    "./onboarding/browseros-onboarding-bridge": {
+      "types": "./src/onboarding/browseros-onboarding-bridge.ts",
+      "default": "./src/onboarding/browseros-onboarding-bridge.ts"
     }
   }
 }

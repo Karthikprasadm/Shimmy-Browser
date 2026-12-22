@@ -566,7 +566,11 @@ export class ChatService {
         fallbackCandidates,
         async (candidateId) => {
           const hydrated = await hydrateChatProvider(
-            { ...request, providerId: candidateId },
+            {
+              ...request,
+              providerId: candidateId,
+              target: { type: 'browseros', providerId: candidateId },
+            },
             {
               get: (id) => dbProviderStore.getWithCredentials(id),
               getDefault: () => dbProviderStore.getDefaultWithCredentials(),

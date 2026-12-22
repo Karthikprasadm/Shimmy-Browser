@@ -135,7 +135,16 @@ export const NewTabChat: FC = () => {
     resetConversation()
   }
 
-  if (!selectedProvider) return null
+  if (!selectedProvider) {
+    return (
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          <span>Starting chat…</span>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className="absolute inset-0 flex flex-col overflow-hidden">

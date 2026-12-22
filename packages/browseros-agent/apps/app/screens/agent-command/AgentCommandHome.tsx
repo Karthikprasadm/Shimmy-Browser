@@ -16,7 +16,10 @@ import {
   ConversationInput,
   type ConversationInputSendInput,
 } from './ConversationInput'
-import { resolveHomeLlmRoutingMode } from './home-compose.helpers'
+import {
+  resolveDirectNavigationUrl,
+  resolveHomeLlmRoutingMode,
+} from './home-compose.helpers'
 
 export const AgentCommandHome: FC = () => {
   const navigate = useNavigate()
@@ -41,6 +44,14 @@ export const AgentCommandHome: FC = () => {
     selectedProvider?.kind === 'llm' && llmRoutingMode === 'wait'
 
   const handleSend = async (input: ConversationInputSendInput) => {
+    const directUrl =
+      input.attachments.length === 0 && input.selectedTabs.length === 0
+        ? resolveDirectNavigationUrl(input.text)
+        : null
+    if (directUrl) {
+      window.location.assign(directUrl)
+      return
+    }
     if (!selectedProvider) return
     if (selectedProvider.kind === 'llm' && llmRoutingMode === 'wait') return
     const target = chatTargets.find(
@@ -93,8 +104,8 @@ export const AgentCommandHome: FC = () => {
               next?
             </h1>
             <p className="mx-auto max-w-2xl text-muted-foreground text-sm leading-6 [text-wrap:pretty]">
-              Pick Shimmy or any agent, then start a task — all without
-              leaving this tab.
+              Pick Shimmy or any agent, then start a task — all without leaving
+              this tab.
             </p>
           </div>
 

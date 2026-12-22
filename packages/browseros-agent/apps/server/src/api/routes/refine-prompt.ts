@@ -6,8 +6,8 @@ import { logger } from '../../lib/logger'
 import { AgentLLMConfigSchema } from '../types'
 
 const RefinePromptRequestSchema = AgentLLMConfigSchema.extend({
-  prompt: z.string().min(1, 'Prompt cannot be empty'),
-  name: z.string().min(1, 'Task name cannot be empty'),
+  prompt: z.string().min(1, 'Prompt cannot be empty').max(32_000),
+  name: z.string().min(1, 'Task name cannot be empty').max(200),
 })
 
 interface RefinePromptRouteDeps {

@@ -156,6 +156,32 @@ describe('createApiRoutes', () => {
     expect((await app.request('/klavis/servers')).status).toBe(403)
   })
 
+  it('keeps credits routes behind app-origin auth', async () => {
+    const app = createTestApp()
+    expect((await app.request('/credits')).status).toBe(403)
+  })
+
+  it('mounts obscura status behind app-origin auth', async () => {
+    const app = createTestApp()
+    expect((await app.request('/obscura/status')).status).toBe(403)
+
+    const allowed = await app.request(
+      '/obscura/status',
+      {
+        headers: {
+          Host: 'localhost',
+          Origin: 'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk',
+        },
+      },
+      localServer,
+    )
+    expect(allowed.status).toBe(200)
+    await expect(allowed.json()).resolves.toMatchObject({
+      configured: false,
+      reachable: false,
+    })
+  })
+
   it('mounts the MCP manager routes behind app-origin auth', async () => {
     const app = createTestApp()
     expect((await app.request('/mcp-manager/agents')).status).toBe(403)

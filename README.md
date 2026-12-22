@@ -1,130 +1,119 @@
 <div align="center">
 
-<img src="packages/browseros/resources/browseros/icons/product_logo_192.png" alt="Shimmy-Browser" width="96" />
+<img src="docs/logo/neo-wordmark.svg" alt="Shimmy-Browser" width="96" />
 
 <h1>Shimmy-Browser</h1>
 
 <h3>The agent-native secondary browser for humans and AI agents.</h3>
 
-Free · Open source · Everything runs on your machine
+Free · Open source · Local-first · Hardened security · Built-in Rust/WASM Adblocker
 
-<a href="https://discord.gg/YKwjt5vuKr"><img src="https://img.shields.io/badge/Discord-555?logo=discord" alt="Discord" /></a>
-<a href="https://dub.sh/browserOS-slack"><img src="https://img.shields.io/badge/Slack-555?logo=slack" alt="Slack" /></a>
-<a href="https://x.com/browserOS_ai"><img src="https://img.shields.io/badge/@browserOS__ai-555?logo=x" alt="X / Twitter" /></a>
-<a href="https://github.com/browseros-ai/BrowserOS"><img src="https://img.shields.io/github/stars/browseros-ai/BrowserOS?style=flat&logo=github&label=stars&color=4c71f2" alt="GitHub stars" /></a>
-<a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-555" alt="AGPL-3.0" /></a>
-
-<a href="https://files.browseros.com/download/BrowserOS.dmg"><img src="https://img.shields.io/badge/Download-macOS-black?style=for-the-badge&logo=apple&logoColor=white" alt="Download for macOS" /></a>
-<a href="https://files.browseros.com/download/BrowserOS_installer.exe"><img src="https://img.shields.io/badge/Download-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white" alt="Download for Windows" /></a>
-<a href="https://files.browseros.com/download/BrowserOS.AppImage"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download for Linux" /></a>
-<a href="https://cdn.browseros.com/download/BrowserOS.deb"><img src="https://img.shields.io/badge/Download-Debian-D70A53?style=for-the-badge&logo=debian&logoColor=white" alt="Download for Debian" /></a>
-
-**[Website](https://www.browseros.com/browseros/)** · **[Docs](https://docs.browseros.com/browseros)** · **[Enterprise](mailto:founders@browseros.com?subject=Enterprise%3A%20Shimmy-Browser&body=Hi%2C%0A%0AWe%27re%20looking%20at%20Shimmy-Browser%20for%20our%20team.%0A%0ACompany%3A%0ATeam%20size%3A%0AWhat%20we%20want%20to%20automate%3A)**
+<a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-585c09" alt="AGPL-3.0" /></a>
+<a href="https://github.com/Karthikprasadm/Shimmy-Browser"><img src="https://img.shields.io/badge/repo-Shimmy--Browser-585c09?logo=github" alt="GitHub" /></a>
 
 </div>
 
-> Dedicated agent-native companion browser: **Shimmy** (or **Shimmy-Browser**) runs locally on your machine alongside your primary daily browser.
+---
 
-Shimmy-Browser is a free, open-source Chromium-based secondary browser with an AI agent runtime built into every tab. Ask it to summarise a page, click through a flow, extract data, or run a scheduled task, and it uses 20+ built-in tools plus 40+ app integrations to get the work done. Bring your own AI keys or run everything locally with Ollama.
+**Shimmy-Browser** is an open-source, local-first companion browser built on Chromium for working side-by-side with AI agents. Run interactive tasks in vertical tabs, block ads and trackers with a compiled Rust/WASM `adblock-rust` engine, connect frontier or local LLM providers, and optionally offload headless scraping/research tasks to [Obscura](https://github.com/Karthikprasadm/obscura).
 
-Every AI browser today asks you to sign into their cloud and hand over your data. Shimmy-Browser is the one that doesn't. Same daily browser you already use, with a helpful companion agent one keystroke away.
+---
 
-## Get started
+## Features
 
-### 1. Install BrowserOS
+- **Shimmy Branding & UI:** Custom olive-green turtle/arch vector logo across extension icons, sidebar branding, auth screens, and docs, paired with a warm beige vertical-tab workspace.
+- **Built-in Rust/WASM Adblocker (`brave/adblock-rust`):**
+  - Precompiled **EasyList + EasyPrivacy** snapshot (`easylist.rust.bin`) built via `scripts/build/adblock-wasm.ts` for fast cold starts.
+  - Network request blocking (`webRequest`), cosmetic CSS hiding (`scripting.insertCSS`), and strict-CSP-safe bundled scriptlet shim (`files: ['adblock/scriptlet-shim.js']`).
+  - **Shimmy Shields** sidebar control with live blocked-request count, per-site on/off toggle persisted in `chrome.storage.local`, and 24-hour background list updates via `chrome.alarms`.
+- **Hardened Local Security (OWASP Top 10:2025 & API Top 10:2023):**
+  - Loopback-only bindings (`127.0.0.1`) and pinned extension origins across both the TypeScript/Hono server (`apps/server`) and Rust/Axum server (`apps/claw-server-rust`).
+  - Auto-generated per-session `BROWSEROS_SESSION_TOKEN` verified with `timingSafeEqual` and injected strictly on matching loopback server requests (`installSessionTokenFetch()`).
+  - At-rest **AES-256-GCM** encryption for stored provider API keys backed by **Windows DPAPI** / **macOS Keychain** (`secret-box.ts`), with public-projection responses (`PUT /providers/:id` never echoes credentials).
+  - Input length bounds on `POST /refine-prompt`, loopback-only `mcpUrl` validation on `/mcp-manager`, protected `/credits`, `/oauth`, `/klavis`, and loader-env blocklist on `POST /acpx/probe`.
+  - Strict production MV3 CSP (`script-src 'self' 'wasm-unsafe-eval'; object-src 'self';`) and JSX-safe rendering in `SchemaDisplayPath`.
+- **Optional Obscura Headless CDP Backend:**
+  - Connect a running [Obscura](https://github.com/Karthikprasadm/obscura) instance via `BROWSEROS_OBSCURA_CDP_URL=http://127.0.0.1:9222` (loopback-validated).
+  - Check health via `GET /obscura/status`; defaults cleanly to BrowserOS Chromium when unconfigured.
+- **Shared Onboarding & Monorepo Hygiene:**
+  - Single shared onboarding bridge, API contract, and mock import sources under `@browseros/shared/onboarding/*`.
 
-```sh
-brew install --cask browseros
+---
+
+## Architecture
+
+```text
+Shimmy-Browser/
+├── packages/
+│   ├── browseros/                    # Custom Chromium fork build system & patches
+│   └── browseros-agent/
+│       ├── apps/
+│       │   ├── app/                  # WXT MV3 extension UI, Shields, adblock-rust WASM
+│       │   ├── app-onboard/          # Onboarding Vite app
+│       │   ├── claw-app/             # Companion Claw extension UI
+│       │   ├── claw-onboard/         # Claw onboarding app
+│       │   ├── server/               # Bun + Hono local API, LLM/MCP orchestration, SQLite
+│       │   └── claw-server-rust/     # Axum/Rust MCP & replay server
+│       ├── crates/
+│       │   ├── shimmy-adblock-wasm/  # Rust/WASM wrapper over brave/adblock-rust (v0.13)
+│       │   ├── browseros-core/       # Core CDP/observer Rust crate
+│       │   └── browseros-mcp/        # MCP server Rust crate
+│       ├── packages/shared/          # Shared schemas, constants, and onboarding bridge
+│       └── scripts/
+│           ├── build/adblock-wasm.ts # Builds WASM glue + easylist.rust.bin snapshot
+│           └── dev/stack.ts          # Dev launcher (WXT + Chromium + server + session token)
+├── eval_harness/                     # Evaluation driver & benchmark harness
+├── paper/                            # Research paper drafts, figures, and build artifacts
+└── docs/                             # Documentation and vector branding assets
 ```
 
-Prefer a direct download? [macOS](https://files.browseros.com/download/BrowserOS.dmg) · [Windows](https://files.browseros.com/download/BrowserOS_installer.exe) · [Linux (AppImage)](https://files.browseros.com/download/BrowserOS.AppImage) · [Linux (Debian)](https://cdn.browseros.com/download/BrowserOS.deb)
+---
 
-### 2. Import from Chrome
+## Local Development
 
-One click brings over your bookmarks, passwords and extensions.
+### Prerequisites
+- [Bun](https://bun.sh/) `1.4+`
+- Rust toolchain with `wasm32-unknown-unknown` target + `wasm-bindgen-cli 0.2.126` (for rebuilding `shimmy-adblock-wasm`)
+- Installed custom **BrowserOS Chromium** binary (point `BROWSEROS_BINARY` in `packages/browseros-agent/apps/app/.env.development` to its `chrome.exe` / executable)
 
-### 3. Connect your AI provider
+### Run the browser
+```powershell
+bun run dev
+```
 
-Claude, OpenAI, Gemini, ChatGPT Pro via OAuth, or local models through Ollama or LM Studio.
+### Build the adblocker WASM + `easylist.rust.bin`
+```powershell
+cd packages/browseros-agent
+bun run --filter @browseros/app build:adblock-wasm
+```
 
-## Key features
+### Full production extension build
+```powershell
+cd packages/browseros-agent
+bun run --filter @browseros/app build
+```
 
-<table>
-<tr>
-<td width="40%" valign="middle">
-<h4>BrowserOS agent in action</h4>
-Ask it in plain English. 20+ built-in tools plus 40+ app integrations (Gmail, Slack, GitHub, Linear, Notion, and more). <a href="https://docs.browseros.com/getting-started">Docs</a>
-</td>
-<td width="60%">
-<a href="https://www.youtube.com/watch?v=SoSFev5R5dI"><img src="docs/videos/browserOS-agent-in-action.gif" alt="BrowserOS agent completing a browser task with natural language" width="100%" /></a>
-</td>
-</tr>
-<tr>
-<td width="40%" valign="middle">
-<h4>Install as MCP and control from claude-code</h4>
-Turn BrowserOS into an MCP server and drive it from Claude Code, Cursor, or any MCP client. <a href="https://docs.browseros.com/features/use-with-claude-code">Docs</a>
-</td>
-<td width="60%">
-<video src="https://github.com/user-attachments/assets/c725d6df-1a0d-40eb-a125-ea009bf664dc" controls width="100%"></video>
-</td>
-</tr>
-<tr>
-<td width="40%" valign="middle">
-<h4>Use BrowserOS to chat</h4>
-Chat about the current page from the side panel. Summarise, ask questions, transform what you're reading. <a href="https://docs.browseros.com/getting-started">Docs</a>
-</td>
-<td width="60%">
-<video src="https://github.com/user-attachments/assets/726803c5-8e36-420e-8694-c63a2607beca" controls width="100%"></video>
-</td>
-</tr>
-<tr>
-<td width="40%" valign="middle">
-<h4>Use BrowserOS to scrape data</h4>
-Point the agent at a page, tell it what to pull, and get structured data back. <a href="https://docs.browseros.com/getting-started">Docs</a>
-</td>
-<td width="60%">
-<video src="https://github.com/user-attachments/assets/9f038216-bc24-4555-abf1-af2adcb7ebc0" controls width="100%"></video>
-</td>
-</tr>
-</table>
+### Optional: enable Obscura headless backend
+Set in `packages/browseros-agent/apps/server/.env.development`:
+```env
+BROWSEROS_OBSCURA_CDP_URL=http://127.0.0.1:9222
+```
 
-- **Cowork with files.** Combine browser automation with local file operations in one session. [Docs](https://docs.browseros.com/features/cowork)
-- **Scheduled tasks.** Run agents on autopilot: daily, hourly, or every few minutes. [Docs](https://docs.browseros.com/features/scheduled-tasks)
-- **Bring your own AI.** 11+ providers, or fully local with Ollama and LM Studio. [Provider list](https://docs.browseros.com/features/bring-your-own-llm)
-- **Real ad blocking.** uBlock Origin with full Manifest V2 support. [Docs](https://docs.browseros.com/features/ad-blocking)
+---
 
-## Why Shimmy-Browser over the alternatives?
+## Verification
 
-- **Not Chrome with an AI extension.** Extensions can't touch the browser chrome, can't run scheduled background tasks, can't ship the 20+ built-in tools that the agent uses natively. Shimmy-Browser builds the agent into Chromium itself.
-- **Not Comet, Atlas, or Dia.** Those AI browsers route your prompts through their cloud with their model. Shimmy-Browser runs on your machine with your AI keys. Your data stays yours.
+```powershell
+cd packages/browseros-agent
+cargo test -p shimmy-adblock-wasm
+bun run --filter @browseros/shared --filter @browseros/server --filter @browseros/app --filter @browseros/claw-app --filter @browseros/app-onboard --filter @browseros/claw-onboard typecheck
+bun test apps/app/lib/adblock/shimmy-adblock.test.ts apps/app/lib/rpc/session-token.test.ts apps/server/tests/api/request-auth.test.ts apps/server/tests/api/routes/index.test.ts apps/server/tests/api/routes/acpx-probe.test.ts apps/server/tests/api/services/obscura.test.ts apps/server/tests/lib/providers/secret-box.test.ts
+```
 
-## How Shimmy-Browser compares
+---
 
-| | Shimmy-Browser | Chrome | Brave | Dia | Comet | Atlas |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|
-| Open Source | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| AI Agent | ✅ | ❌ | ❌ | ❌ | ✅ | ✅ |
-| MCP Server | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Cowork (files + browser) | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Scheduled Tasks | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
-| Bring Your Own Keys | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Local Models (Ollama) | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Local-first Privacy | ✅ | ❌ | ✅ | ❌ | ❌ | ❌ |
-| Ad Blocking (MV2) | ✅ | ❌ | ✅ | ❌ | ✅ | ❌ |
+## License & Attribution
 
-## Platforms
+Shimmy-Browser is built on top of the open-source [BrowserOS](https://github.com/browseros-ai/BrowserOS) project and incorporates [brave/adblock-rust](https://github.com/brave/adblock-rust) and optional integration with [Obscura](https://github.com/Karthikprasadm/obscura).
 
-Shimmy-Browser runs on macOS, Windows, and Linux. System requirements match Google Chrome.
-
-## Get help
-
-- [Discord](https://discord.gg/YKwjt5vuKr) · [Slack](https://dub.sh/browserOS-slack)
-- [Report a bug](https://github.com/browseros-ai/BrowserOS/issues)
-- [Documentation](https://docs.browseros.com/browseros)
-- Enterprise deployment: [founders@browseros.com](mailto:founders@browseros.com?subject=Enterprise%3A%20Shimmy-Browser&body=Hi%2C%0A%0AWe%27re%20looking%20at%20Shimmy-Browser%20for%20our%20team.%0A%0ACompany%3A%0ATeam%20size%3A%0AWhat%20we%20want%20to%20automate%3A)
-
-## Contributing and license
-
-Shimmy-Browser is built and maintained open source. See the [Contributing Guide](CONTRIBUTING.md) and the [architecture overview](README.md#architecture).
-
-Open source under the [AGPL-3.0 license](LICENSE). Copyright &copy; 2026 Felafax, Inc.
+Licensed under **[AGPL-3.0-or-later](LICENSE)**.

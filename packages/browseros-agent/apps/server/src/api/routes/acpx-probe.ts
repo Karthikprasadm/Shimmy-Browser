@@ -20,6 +20,20 @@ export type ProbeAcpAgentFn = (
   input: ServerAcpxProbeInput,
 ) => Promise<ServerAcpxProbeResult>
 
+const BLOCKED_ENV_KEYS = new Set([
+  'LD_PRELOAD',
+  'LD_LIBRARY_PATH',
+  'DYLD_INSERT_LIBRARIES',
+  'DYLD_LIBRARY_PATH',
+  'NODE_OPTIONS',
+  'BUN_OPTIONS',
+  'ELECTRON_RUN_AS_NODE',
+  'PYTHONSTARTUP',
+  'PYTHONPATH',
+  'RUBYOPT',
+  'PERL5OPT',
+])
+
 const probeRequestSchema = z
   .object({
     type: AcpAgentTypeSchema,
@@ -36,6 +50,17 @@ const probeRequestSchema = z
         message: 'command is required to probe a custom agent',
         path: ['command'],
       })
+    }
+    if (value.env) {
+      for (const key of Object.keys(value.env)) {
+        if (BLOCKED_ENV_KEYS.has(key.toUpperCase())) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `Environment variable override is not allowed: ${key}`,
+            path: ['env', key],
+          })
+        }
+      }
     }
   })
 

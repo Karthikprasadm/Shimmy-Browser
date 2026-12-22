@@ -6,8 +6,11 @@ import { Toaster } from '@/components/ui/sonner'
 import { AnalyticsProvider } from '@/lib/analytics/AnalyticsProvider.tsx'
 import { AuthProvider } from '@/lib/auth/AuthProvider'
 import { QueryProvider } from '@/lib/graphql/QueryProvider'
+import { installSessionTokenFetch } from '@/lib/rpc/session-token'
 import { sentryRootErrorHandler } from '@/lib/sentry/sentryRootErrorHandler.ts'
 import { App } from './App'
+
+installSessionTokenFetch()
 
 type AppErrorBoundaryState = {
   hasError: boolean

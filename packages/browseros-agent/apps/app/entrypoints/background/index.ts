@@ -1,6 +1,10 @@
 import { registerDiagnostics } from '@browseros/diagnostics/extension'
 import { storage } from '@wxt-dev/storage'
 import { initializeAdblocker } from '@/lib/adblock/shimmy-adblock'
+import { installSessionTokenFetch } from '@/lib/rpc/session-token'
+
+installSessionTokenFetch()
+
 import { markRestorePending } from '@/lib/browseros/activeSessionStorage'
 import { Capabilities } from '@/lib/browseros/capabilities'
 import { createConversationPanelBroker } from '@/lib/browseros/conversationPanelBroker.browser'

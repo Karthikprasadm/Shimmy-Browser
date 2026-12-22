@@ -26,6 +26,7 @@ import { createKlavisRoutes } from './klavis'
 import { createMcpRoutes } from './mcp'
 import { createMcpManagerRoutes } from './mcp-manager'
 import { createOAuthRoutes } from './oauth'
+import { createObscuraRoutes } from './obscura'
 import { createProviderRoutes } from './provider'
 import { createProvidersRoutes } from './providers'
 import { createRefinePromptRoutes } from './refine-prompt'
@@ -106,7 +107,9 @@ export function createApiRoutes(deps: CreateApiRoutesDeps): Hono<Env> {
       .route('/status', createStatusRoute({ browser, activity }))
       .use('/oauth/*', requireTrustedAppOrigin())
       .use('/klavis/*', requireTrustedAppOrigin())
+      .use('/credits/*', requireTrustedAppOrigin())
       .use('/mcp-manager/*', requireTrustedAppOrigin())
+      .use('/obscura/*', requireTrustedAppOrigin())
       .route('/oauth', oauthRoutes(tokenManager))
       .route('/klavis', createKlavisRoutes({ klavis }))
       .route(
@@ -116,6 +119,7 @@ export function createApiRoutes(deps: CreateApiRoutesDeps): Hono<Env> {
           gatewayBaseUrl,
         }),
       )
+      .route('/obscura', createObscuraRoutes())
       .route(
         '/mcp',
         createMcpRoutes({

@@ -119,4 +119,15 @@ describe('POST /acpx/probe', () => {
       env: { MY_AGENT_KEY: 'v' },
     })
   })
+
+  it('rejects dangerous loader and runtime-injection env overrides', async () => {
+    for (const key of ['LD_PRELOAD', 'node_options', 'DYLD_INSERT_LIBRARIES']) {
+      const res = await call({
+        type: 'custom',
+        command: 'npx -y @scope/my-agent-acp',
+        env: { [key]: '/tmp/evil' },
+      })
+      expect(res.status).toBe(400)
+    }
+  })
 })

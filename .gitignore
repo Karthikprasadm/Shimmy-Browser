@@ -48,5 +48,6 @@ generate_all_i_know.py
 .llm/
 # Local scratch outputs and generated adblock filter binary
 scratch/
+strix_runs/
 packages/browseros-agent/apps/app/public/easylist.bin
 packages/browseros-agent/apps/app/public/adblock/

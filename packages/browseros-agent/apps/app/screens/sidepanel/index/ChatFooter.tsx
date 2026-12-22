@@ -17,6 +17,7 @@ import { ChatAttachedTabs } from './ChatAttachedTabs'
 import { ChatInput, type ChatInputHandle } from './ChatInput'
 import { ChatModeToggle } from './ChatModeToggle'
 import { ChatSelectedText } from './ChatSelectedText'
+import { ObscuraStatusPill } from './ObscuraStatusPill'
 
 export interface ChatFooterProps {
   mode: ChatMode
@@ -142,6 +143,7 @@ export const ChatFooter: FC<ChatFooterProps> = ({
       <div className="p-3">
         <div className="flex items-center gap-2">
           <ChatModeToggle mode={mode} onModeChange={onModeChange} />
+          <ObscuraStatusPill />
 
           <div className="h-4 w-px bg-border/50" />
 

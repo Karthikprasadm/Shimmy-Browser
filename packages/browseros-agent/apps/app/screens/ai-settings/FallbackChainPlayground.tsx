@@ -78,12 +78,10 @@ export const FallbackChainPlayground: FC<FallbackChainPlaygroundProps> = ({
 
   const loadChain = useCallback(async () => {
     try {
-      const res = await fetch(
-        `${getAgentServerUrl()}/providers/fallback-chain`,
-        {
-          headers: getSessionTokenHeaders(),
-        },
-      )
+      const serverUrl = await getAgentServerUrl()
+      const res = await fetch(`${serverUrl}/providers/fallback-chain`, {
+        headers: getSessionTokenHeaders(),
+      })
       if (!res.ok) return
       const data = (await res.json()) as FallbackChainResponse
       setChainIds(data.providerIds ?? [])
@@ -105,17 +103,15 @@ export const FallbackChainPlayground: FC<FallbackChainPlaygroundProps> = ({
     setChainIds(nextIds)
     setSaving(true)
     try {
-      const res = await fetch(
-        `${getAgentServerUrl()}/providers/fallback-chain`,
-        {
-          method: 'PUT',
-          headers: {
-            'Content-Type': 'application/json',
-            ...getSessionTokenHeaders(),
-          },
-          body: JSON.stringify({ providerIds: nextIds }),
+      const serverUrl = await getAgentServerUrl()
+      const res = await fetch(`${serverUrl}/providers/fallback-chain`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...getSessionTokenHeaders(),
         },
-      )
+        body: JSON.stringify({ providerIds: nextIds }),
+      })
       if (!res.ok) {
         const detail = await res.text().catch(() => '')
         throw new Error(

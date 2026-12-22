@@ -14,7 +14,8 @@ export const ObscuraStatusPill: FC = () => {
 
     const check = async () => {
       try {
-        const res = await fetch(`${getAgentServerUrl()}/obscura/status`, {
+        const serverUrl = await getAgentServerUrl()
+        const res = await fetch(`${serverUrl}/obscura/status`, {
           headers: getSessionTokenHeaders(),
         })
         if (!res.ok) {

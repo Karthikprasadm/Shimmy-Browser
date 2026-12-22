@@ -54,8 +54,6 @@ async function backupToBrowserOS(backup: LlmProvidersBackup): Promise<void> {
   }
 }
 
-const backupToShimmy = backupToBrowserOS
-
 export function setupLlmProvidersBackupToBrowserOS(): () => void {
   const unsubscribe = providersStorage.watch(async (providers) => {
     if (providers) {

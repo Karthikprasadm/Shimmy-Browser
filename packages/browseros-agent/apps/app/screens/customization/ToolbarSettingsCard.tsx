@@ -5,7 +5,6 @@ import { Switch } from '@/components/ui/switch'
 import { getBrowserOSAdapter } from '@/lib/browseros/adapter'
 import { Capabilities, Feature } from '@/lib/browseros/capabilities'
 import { BROWSEROS_PREFS } from '@/lib/browseros/prefs'
-import { openBrowserOSHomeOnStartupStorage } from '@/lib/startup/startup-storage'
 export type ToolbarSettingsState = {
   showLlmChat: boolean
   showToolbarLabels: boolean
@@ -50,7 +49,6 @@ export const ToolbarSettingsCard: FC = () => {
   const [showLlmChat, setShowLlmChat] = useState(true)
   const [showToolbarLabels, setShowToolbarLabels] = useState(true)
   const [verticalTabsEnabled, setVerticalTabsEnabled] = useState(true)
-  const [openHomeOnStartup, setOpenHomeOnStartup] = useState(true)
   const [supportsVerticalTabs, setSupportsVerticalTabs] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
 
@@ -62,7 +60,6 @@ export const ToolbarSettingsCard: FC = () => {
         setShowToolbarLabels(state.showToolbarLabels)
         setVerticalTabsEnabled(state.verticalTabsEnabled)
         setSupportsVerticalTabs(state.supportsVerticalTabs)
-        setOpenHomeOnStartup(await openBrowserOSHomeOnStartupStorage.getValue())
       } finally {
         setIsLoading(false)
       }

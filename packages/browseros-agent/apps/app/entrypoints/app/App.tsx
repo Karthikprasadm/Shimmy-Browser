@@ -1,10 +1,9 @@
 import { DiagnosticsPage } from '@browseros/diagnostics/view'
-import { type FC, type ReactNode, useEffect, useState } from 'react'
+import type { FC } from 'react'
 import { HashRouter, Navigate, Route, Routes, useParams } from 'react-router'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { SettingsSidebarLayout } from '@/components/layout/SettingsSidebarLayout'
 import { SidebarLayout } from '@/components/layout/SidebarLayout'
-import { onboardingShownOnceStorage } from '@/lib/onboarding/onboardingStorage'
 import { AgentCommandHome } from '@/screens/agent-command/AgentCommandHome'
 import { AISettingsPage } from '@/screens/ai-settings/AISettingsPage'
 import { LoginPage } from '@/screens/auth/LoginPage'
@@ -129,27 +128,4 @@ export const App: FC = () => {
       </Routes>
     </HashRouter>
   )
-}
-
-const OnboardingRouteGuard: FC<{ children: ReactNode }> = ({ children }) => {
-  const [allowOnboarding, setAllowOnboarding] = useState<boolean | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-    onboardingShownOnceStorage
-      .getValue()
-      .then((shownOnce) => {
-        if (!cancelled) setAllowOnboarding(!shownOnce)
-      })
-      .catch(() => {
-        if (!cancelled) setAllowOnboarding(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  if (allowOnboarding === null) return null
-  if (!allowOnboarding) return <Navigate to="/home" replace />
-  return <>{children}</>
 }

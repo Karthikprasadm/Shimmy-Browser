@@ -162,7 +162,7 @@ export function SidebarHistory({
                           className={cn(
                             'flex h-10 min-w-0 flex-col justify-center rounded-md px-2 transition-colors hover:bg-sidebar-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                             activeId === conversation.id
-                              ? 'border-l-2 border-[var(--accent-orange)] bg-[var(--accent-orange)]/10 pl-[6px] font-medium'
+                              ? 'border-[var(--accent-orange)] border-l-2 bg-[var(--accent-orange)]/10 pl-[6px] font-medium'
                               : 'hover:bg-sidebar-accent',
                           )}
                         >

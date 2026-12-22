@@ -12,6 +12,19 @@ import { App } from './App'
 
 installSessionTokenFetch()
 
+window.addEventListener('keydown', (event) => {
+  if (
+    event.altKey &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.shiftKey &&
+    event.key.toLowerCase() === 'a'
+  ) {
+    event.preventDefault()
+    void chrome.runtime.sendMessage({ type: 'SHIMMY_TOGGLE_SIDEPANEL' })
+  }
+})
+
 type AppErrorBoundaryState = {
   hasError: boolean
   message?: string

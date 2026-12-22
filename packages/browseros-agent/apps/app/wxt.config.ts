@@ -66,8 +66,8 @@ export default defineConfig({
     commands: {
       'toggle-ai-sidepanel': {
         suggested_key: {
-          default: 'Alt+A',
-          mac: 'Alt+A',
+          default: 'Alt+Shift+A',
+          mac: 'Alt+Shift+A',
         },
         description: 'Toggle Shimmy AI side panel',
       },

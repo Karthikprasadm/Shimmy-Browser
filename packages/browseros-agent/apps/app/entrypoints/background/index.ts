@@ -285,6 +285,31 @@ export default defineBackground(() => {
     }
   })
 
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message?.type !== 'SHIMMY_TOGGLE_SIDEPANEL') return
+    const resolveTarget = async () => {
+      if (
+        typeof sender.tab?.id === 'number' &&
+        typeof sender.tab.windowId === 'number'
+      ) {
+        return { tabId: sender.tab.id, windowId: sender.tab.windowId }
+      }
+      const [tab] = await chrome.tabs.query({
+        active: true,
+        currentWindow: true,
+      })
+      if (typeof tab?.id === 'number' && typeof tab.windowId === 'number') {
+        return { tabId: tab.id, windowId: tab.windowId }
+      }
+      return null
+    }
+    void resolveTarget()
+      .then((target) => (target ? toggleSidePanel(target) : null))
+      .then((res) => sendResponse({ ok: true, res }))
+      .catch((err) => sendResponse({ ok: false, error: String(err) }))
+    return true
+  })
+
   /** Keep the AI side panel open when automation changes the active tab (CDP). */
   chrome.tabs.onActivated.addListener((activeInfo) => {
     chrome.storage.session

@@ -10,6 +10,19 @@ export default defineContentScript({
   matches: ['*://*/*'],
   runAt: 'document_idle',
   async main() {
+    window.addEventListener('keydown', (event) => {
+      if (
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.shiftKey &&
+        event.key.toLowerCase() === 'a'
+      ) {
+        event.preventDefault()
+        void chrome.runtime.sendMessage({ type: 'SHIMMY_TOGGLE_SIDEPANEL' })
+      }
+    })
+
     const response = await sendRuntimeMessage(RuntimeMessageType.getTabId)
     const tabId: number | undefined = response?.tabId
     if (!tabId) return

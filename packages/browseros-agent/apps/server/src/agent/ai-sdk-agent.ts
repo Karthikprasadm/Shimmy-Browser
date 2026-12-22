@@ -22,6 +22,7 @@ import { logger } from '../lib/logger'
 import { metrics } from '../lib/metrics'
 import { buildFilesystemToolSet } from '../tools/filesystem/build-toolset'
 import { createReadTool } from '../tools/filesystem/read'
+import { withoutReservedInternalToolNames } from './ai-sdk-agent-tools'
 import { createCompactionPrepareStep, type StepWithUsage } from './compaction'
 import {
   buildInternalBrowserMcpSpec,
@@ -388,30 +389,6 @@ export class AiSdkAgent {
     }
     logger.info('Agent disposed', { conversationId: this.conversationId })
   }
-}
-
-function withoutReservedInternalToolNames(
-  tools: ToolSet,
-  reservedNames: Set<string>,
-): ToolSet {
-  const result: ToolSet = {}
-  const skipped: string[] = []
-  for (const [name, value] of Object.entries(tools)) {
-    if (reservedNames.has(name)) {
-      skipped.push(name)
-      continue
-    }
-    result[name] = value
-  }
-  if (skipped.length > 0) {
-    logger.warn(
-      'External MCP tools skipped due to BrowserOS tool name collision',
-      {
-        toolNames: skipped,
-      },
-    )
-  }
-  return result
 }
 
 export { formatUserMessage } from './format-message'

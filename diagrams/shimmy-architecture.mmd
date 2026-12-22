@@ -1,0 +1,57 @@
+flowchart TB
+    classDef userStyle fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#1f2937
+    classDef browserStyle fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#1e3a8a
+    classDef serverStyle fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+    classDef dataStyle fill:#f3e8ff,stroke:#7c3aed,stroke-width:1.5px,color:#4c1d95
+    classDef extStyle fill:#f1f5f9,stroke:#475569,stroke-width:1.5px,color:#0f172a
+
+    User["User"]:::userStyle
+
+    subgraph Browser["1. Browser & Extension Layer"]
+        ExtUI["MV3 Extension (WXT + React)<br/>Home | Side Panel | Settings"]:::browserStyle
+        Shell["Chromium Shell<br/>CDP 9005 / 9333"]:::browserStyle
+        Shields["Shimmy Shields<br/>Rust/WASM + 29.5k DNR Rules"]:::browserStyle
+        ClawUI["BrowserClaw UI<br/>(claw-app)"]:::browserStyle
+    end
+
+    subgraph Server["2. Local Server Layer (Bun + Hono)"]
+        Auth["Security & CORS<br/>Loopback + Token Auth"]:::serverStyle
+        API["REST / Stream API<br/>MCP Server (/mcp)"]:::serverStyle
+        Agent["AI Agent Runtime<br/>Conditional Routing"]:::serverStyle
+        Failover["Fallback Chain Engine<br/>Pre-output Auto Failover"]:::serverStyle
+        Factory["Provider Factory<br/>OpenAI | Gemini | Grok | Groq | NIM"]:::serverStyle
+        RustSrv["Rust Companion Server<br/>(claw-server-rust)"]:::serverStyle
+    end
+
+    subgraph Data["3. Execution & Persistence"]
+        Obscura["Obscura Engine<br/>Headless CDP 9222"]:::dataStyle
+        SQLite[("SQLite (Drizzle ORM)<br/>Chats | Providers | Jobs")]:::dataStyle
+        Secrets["Secret Box<br/>AES-256-GCM"]:::dataStyle
+    end
+
+    subgraph Ext["4. External Services"]
+        LLMs["LLM APIs<br/>Cloud & Local"]:::extStyle
+        Web["Live Websites"]:::extStyle
+    end
+
+    User --> ExtUI
+    User --> Shell
+    ExtUI <--> Shell
+    ExtUI --> Shields
+    ExtUI -->|"HTTP + Token"| Auth
+    ClawUI -->|"Origin-checked"| RustSrv
+
+    Auth --> API
+    API --> Agent
+    Agent --> Failover
+    Failover --> Factory
+
+    API --> SQLite
+    Factory --> Secrets
+    Agent -->|"obscura_fetch"| Obscura
+    Agent -->|"Visual CDP"| Shell
+
+    Factory -->|"Streaming API"| LLMs
+    Obscura --> Web
+    Shields --> Web
+    Shell --> Web

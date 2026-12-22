@@ -4,7 +4,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { parseHTML } from 'linkedom'
 import { act, type ComponentProps, type ReactNode } from 'react'
 import type { Root } from 'react-dom/client'
-import * as _popover from '@/components/ui/popover'
 import * as _auditHooks from '@/modules/api/audit.hooks'
 import * as _cancelHooks from '@/modules/api/cancel.hooks'
 import * as _focusHooks from '@/modules/api/focus.hooks'
@@ -45,13 +44,18 @@ mock.module('@/modules/api/focus.hooks', () => ({
   }),
 }))
 
+// Avoid importing @/components/ui/popover at module scope: it pulls in
+// @base-ui/react before linkedom installs DOM globals, which breaks Base UI
+// roving focus in sibling tests (e.g. SavedStatsBand.test.tsx).
 mock.module('@/components/ui/popover', () => ({
-  ..._popover,
   Popover: ({ children }: { children?: ReactNode }) => <>{children}</>,
   PopoverTrigger: (props: ComponentProps<'button'>) => <button {...props} />,
   PopoverContent: (props: ComponentProps<'div'>) => (
     <div data-slot="popover-content" {...props} />
   ),
+  PopoverHeader: (props: ComponentProps<'div'>) => <div {...props} />,
+  PopoverTitle: (props: ComponentProps<'div'>) => <div {...props} />,
+  PopoverDescription: (props: ComponentProps<'div'>) => <div {...props} />,
 }))
 
 const globalDescriptors = new Map(

@@ -7,6 +7,8 @@ import { z } from 'zod/v3'
 const providerTypeEnum = z.enum([
   'moonshot',
   'nvidia',
+  'grok',
+  'groq',
   'anthropic',
   'openai',
   'openai-compatible',

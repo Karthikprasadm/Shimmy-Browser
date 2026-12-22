@@ -358,3 +358,57 @@ describe('createNvidiaFactory baseUrl handling', () => {
     })
   })
 })
+
+describe('createGrokFactory and createGroqFactory baseUrl handling', () => {
+  it('defaults Grok to xAI endpoint and trims trailing slashes', async () => {
+    await createLanguageModel({
+      conversationId: 'c1',
+      provider: LLM_PROVIDERS.GROK,
+      model: 'grok-3-mini',
+      apiKey: 'xai-test',
+    })
+    expect(lastCallArgs.openaiCompatible).toMatchObject({
+      name: 'grok',
+      apiKey: 'xai-test',
+      baseURL: 'https://api.x.ai/v1',
+    })
+
+    await createLanguageModel({
+      conversationId: 'c1',
+      provider: LLM_PROVIDERS.GROK,
+      model: 'grok-3-mini',
+      apiKey: 'xai-test',
+      baseUrl: 'https://api.x.ai/v1///',
+    })
+    expect(lastCallArgs.openaiCompatible).toMatchObject({
+      name: 'grok',
+      baseURL: 'https://api.x.ai/v1',
+    })
+  })
+
+  it('defaults Groq to Groq OpenAI-compatible endpoint and trims trailing slashes', async () => {
+    await createLanguageModel({
+      conversationId: 'c1',
+      provider: LLM_PROVIDERS.GROQ,
+      model: 'llama-3.3-70b-versatile',
+      apiKey: 'gsk-test',
+    })
+    expect(lastCallArgs.openaiCompatible).toMatchObject({
+      name: 'groq',
+      apiKey: 'gsk-test',
+      baseURL: 'https://api.groq.com/openai/v1',
+    })
+
+    await createLanguageModel({
+      conversationId: 'c1',
+      provider: LLM_PROVIDERS.GROQ,
+      model: 'llama-3.3-70b-versatile',
+      apiKey: 'gsk-test',
+      baseUrl: 'https://api.groq.com/openai/v1///',
+    })
+    expect(lastCallArgs.openaiCompatible).toMatchObject({
+      name: 'groq',
+      baseURL: 'https://api.groq.com/openai/v1',
+    })
+  })
+})

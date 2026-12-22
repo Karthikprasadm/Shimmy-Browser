@@ -42,6 +42,8 @@ const TEMPLATE_CATEGORIES: Record<string, AddProviderCategory> = {
   openrouter: 'api-key',
   moonshot: 'api-key',
   nvidia: 'api-key',
+  grok: 'api-key',
+  groq: 'api-key',
   azure: 'api-key',
   bedrock: 'api-key',
   minimax: 'api-key',

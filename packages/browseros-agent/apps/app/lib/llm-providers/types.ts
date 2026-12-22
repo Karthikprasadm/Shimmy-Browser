@@ -12,6 +12,8 @@ export type ProviderType =
   | 'browseros'
   | 'moonshot'
   | 'nvidia'
+  | 'grok'
+  | 'groq'
   | 'chatgpt-pro'
   | 'github-copilot'
   | 'qwen-code'

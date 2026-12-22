@@ -221,6 +221,34 @@ function createNvidiaFactory(
   })
 }
 
+function createGrokFactory(
+  config: ResolvedAgentConfig,
+): (modelId: string) => unknown {
+  if (!config.apiKey) throw new Error('Grok provider requires apiKey')
+  return createOpenAICompatible({
+    ...(config.headers && { headers: config.headers }),
+    name: 'grok',
+    baseURL: (config.baseUrl || 'https://api.x.ai/v1')
+      .trim()
+      .replace(/\/+$/, ''),
+    apiKey: config.apiKey,
+  })
+}
+
+function createGroqFactory(
+  config: ResolvedAgentConfig,
+): (modelId: string) => unknown {
+  if (!config.apiKey) throw new Error('Groq provider requires apiKey')
+  return createOpenAICompatible({
+    ...(config.headers && { headers: config.headers }),
+    name: 'groq',
+    baseURL: (config.baseUrl || 'https://api.groq.com/openai/v1')
+      .trim()
+      .replace(/\/+$/, ''),
+    apiKey: config.apiKey,
+  })
+}
+
 function createQwenCodeFactory(
   config: ResolvedAgentConfig,
 ): (modelId: string) => unknown {
@@ -271,6 +299,8 @@ const PROVIDER_FACTORIES: Record<string, ProviderFactory> = {
   [LLM_PROVIDERS.OPENAI_COMPATIBLE]: createOpenAICompatibleFactory,
   [LLM_PROVIDERS.MOONSHOT]: createMoonshotFactory,
   [LLM_PROVIDERS.NVIDIA]: createNvidiaFactory,
+  [LLM_PROVIDERS.GROK]: createGrokFactory,
+  [LLM_PROVIDERS.GROQ]: createGroqFactory,
   [LLM_PROVIDERS.CHATGPT_PRO]: createChatGPTProFactory,
   [LLM_PROVIDERS.GITHUB_COPILOT]: createGitHubCopilotFactory,
   [LLM_PROVIDERS.QWEN_CODE]: createQwenCodeFactory,

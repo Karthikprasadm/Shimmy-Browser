@@ -101,22 +101,25 @@ describe('filesystem_write', () => {
     }
   })
 
-  it('rejects writes below symlinked parents outside the workspace', async () => {
-    const outsideDir = join(
-      tmpdir(),
-      `fs-write-symlink-outside-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    )
-    await mkdir(outsideDir, { recursive: true })
-    try {
-      await symlink(outsideDir, join(tmpDir, 'outside-link'))
-      const result = await exec({
-        path: 'outside-link/new.txt',
-        content: 'escape',
-      })
-      expect(result.isError).toBe(true)
-      expect(result.text).toContain('outside the selected workspace')
-    } finally {
-      await rm(outsideDir, { recursive: true, force: true })
-    }
-  })
+  it.skipIf(process.platform === 'win32')(
+    'rejects writes below symlinked parents outside the workspace',
+    async () => {
+      const outsideDir = join(
+        tmpdir(),
+        `fs-write-symlink-outside-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      )
+      await mkdir(outsideDir, { recursive: true })
+      try {
+        await symlink(outsideDir, join(tmpDir, 'outside-link'))
+        const result = await exec({
+          path: 'outside-link/new.txt',
+          content: 'escape',
+        })
+        expect(result.isError).toBe(true)
+        expect(result.text).toContain('outside the selected workspace')
+      } finally {
+        await rm(outsideDir, { recursive: true, force: true })
+      }
+    },
+  )
 })

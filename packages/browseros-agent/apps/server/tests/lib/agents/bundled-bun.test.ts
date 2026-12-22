@@ -64,27 +64,33 @@ describe('bundled Bun helpers', () => {
     expect(resolveBundledBun({ resourcesDir, platform: 'win32' })).toBe(bunPath)
   })
 
-  it('ignores non-executable bundled Bun files on macOS', async () => {
-    const resourcesDir = await mkdtemp(join(tmpdir(), 'browseros-bun-'))
-    tempDirs.push(resourcesDir)
-    const bunPath = join(resourcesDir, 'bin', 'third_party', 'bun')
-    await mkdir(dirname(bunPath), { recursive: true })
-    await writeFile(bunPath, '#!/bin/sh\n')
-    await chmod(bunPath, 0o644)
+  it.skipIf(process.platform === 'win32')(
+    'ignores non-executable bundled Bun files on macOS',
+    async () => {
+      const resourcesDir = await mkdtemp(join(tmpdir(), 'browseros-bun-'))
+      tempDirs.push(resourcesDir)
+      const bunPath = join(resourcesDir, 'bin', 'third_party', 'bun')
+      await mkdir(dirname(bunPath), { recursive: true })
+      await writeFile(bunPath, '#!/bin/sh\n')
+      await chmod(bunPath, 0o644)
 
-    expect(resolveBundledBun({ resourcesDir, platform: 'darwin' })).toBeNull()
-  })
+      expect(resolveBundledBun({ resourcesDir, platform: 'darwin' })).toBeNull()
+    },
+  )
 
-  it('ignores non-executable bundled Bun files on Linux', async () => {
-    const resourcesDir = await mkdtemp(join(tmpdir(), 'browseros-bun-'))
-    tempDirs.push(resourcesDir)
-    const bunPath = join(resourcesDir, 'bin', 'third_party', 'bun')
-    await mkdir(dirname(bunPath), { recursive: true })
-    await writeFile(bunPath, '#!/bin/sh\n')
-    await chmod(bunPath, 0o644)
+  it.skipIf(process.platform === 'win32')(
+    'ignores non-executable bundled Bun files on Linux',
+    async () => {
+      const resourcesDir = await mkdtemp(join(tmpdir(), 'browseros-bun-'))
+      tempDirs.push(resourcesDir)
+      const bunPath = join(resourcesDir, 'bin', 'third_party', 'bun')
+      await mkdir(dirname(bunPath), { recursive: true })
+      await writeFile(bunPath, '#!/bin/sh\n')
+      await chmod(bunPath, 0o644)
 
-    expect(resolveBundledBun({ resourcesDir, platform: 'linux' })).toBeNull()
-  })
+      expect(resolveBundledBun({ resourcesDir, platform: 'linux' })).toBeNull()
+    },
+  )
 
   it('ignores bundled Bun on unsupported platforms', async () => {
     const resourcesDir = await mkdtemp(join(tmpdir(), 'browseros-bun-'))
@@ -96,53 +102,59 @@ describe('bundled Bun helpers', () => {
     expect(resolveBundledBun({ resourcesDir, platform: 'freebsd' })).toBeNull()
   })
 
-  it('creates a private node shim for Unix ACP adapter launches', async () => {
-    const resourcesDir = await mkdtemp(join(tmpdir(), 'browseros-bun-'))
-    const browserosDir = await mkdtemp(join(tmpdir(), 'browseros-dir-'))
-    tempDirs.push(resourcesDir, browserosDir)
-    const bunPath = join(resourcesDir, 'bin', 'third_party', 'bun')
-    await mkdir(dirname(bunPath), { recursive: true })
-    await writeFile(bunPath, '#!/bin/sh\n')
-    await chmod(bunPath, 0o755)
+  it.skipIf(process.platform === 'win32')(
+    'creates a private node shim for Unix ACP adapter launches',
+    async () => {
+      const resourcesDir = await mkdtemp(join(tmpdir(), 'browseros-bun-'))
+      const browserosDir = await mkdtemp(join(tmpdir(), 'browseros-dir-'))
+      tempDirs.push(resourcesDir, browserosDir)
+      const bunPath = join(resourcesDir, 'bin', 'third_party', 'bun')
+      await mkdir(dirname(bunPath), { recursive: true })
+      await writeFile(bunPath, '#!/bin/sh\n')
+      await chmod(bunPath, 0o755)
 
-    const env = withBundledBunAcpAdapterEnv({
-      bunPath,
-      browserosDir,
-      env: { PATH: '/usr/bin' },
-      platform: 'darwin',
-    })
+      const env = withBundledBunAcpAdapterEnv({
+        bunPath,
+        browserosDir,
+        env: { PATH: '/usr/bin' },
+        platform: 'darwin',
+      })
 
-    const shimPath = join(browserosDir, 'cache', 'acp-node-shim', 'node')
-    expect(env.PATH.split(':').slice(0, 3)).toEqual([
-      dirname(shimPath),
-      dirname(bunPath),
-      '/usr/bin',
-    ])
-    expect(env.BUN_INSTALL_CACHE_DIR).toBe(
-      join(browserosDir, 'cache', 'bun-install'),
-    )
-    expect(await readFile(shimPath, 'utf8')).toContain(bunPath)
-    expect((await stat(shimPath)).mode & 0o111).not.toBe(0)
-  })
+      const shimPath = join(browserosDir, 'cache', 'acp-node-shim', 'node')
+      expect(env.PATH.split(':').slice(0, 3)).toEqual([
+        dirname(shimPath),
+        dirname(bunPath),
+        '/usr/bin',
+      ])
+      expect(env.BUN_INSTALL_CACHE_DIR).toBe(
+        join(browserosDir, 'cache', 'bun-install'),
+      )
+      expect(await readFile(shimPath, 'utf8')).toContain(bunPath)
+      expect((await stat(shimPath)).mode & 0o111).not.toBe(0)
+    },
+  )
 
-  it('prepends the bundled Bun directory even without a writable BrowserOS dir', async () => {
-    const resourcesDir = await mkdtemp(join(tmpdir(), 'browseros-bun-'))
-    tempDirs.push(resourcesDir)
-    const bunPath = join(resourcesDir, 'bin', 'third_party', 'bun')
-    await mkdir(dirname(bunPath), { recursive: true })
-    await writeFile(bunPath, '#!/bin/sh\n')
-    await chmod(bunPath, 0o755)
+  it.skipIf(process.platform === 'win32')(
+    'prepends the bundled Bun directory even without a writable BrowserOS dir',
+    async () => {
+      const resourcesDir = await mkdtemp(join(tmpdir(), 'browseros-bun-'))
+      tempDirs.push(resourcesDir)
+      const bunPath = join(resourcesDir, 'bin', 'third_party', 'bun')
+      await mkdir(dirname(bunPath), { recursive: true })
+      await writeFile(bunPath, '#!/bin/sh\n')
+      await chmod(bunPath, 0o755)
 
-    const env = withBundledBunAcpAdapterEnv({
-      bunPath,
-      env: { PATH: '/usr/bin' },
-      platform: 'linux',
-    })
+      const env = withBundledBunAcpAdapterEnv({
+        bunPath,
+        env: { PATH: '/usr/bin' },
+        platform: 'linux',
+      })
 
-    expect(env.PATH.split(':').slice(0, 2)).toEqual([
-      dirname(bunPath),
-      '/usr/bin',
-    ])
-    expect(env.BUN_INSTALL_CACHE_DIR).toBeUndefined()
-  })
+      expect(env.PATH.split(':').slice(0, 2)).toEqual([
+        dirname(bunPath),
+        '/usr/bin',
+      ])
+      expect(env.BUN_INSTALL_CACHE_DIR).toBeUndefined()
+    },
+  )
 })

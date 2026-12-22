@@ -212,24 +212,30 @@ describe('filesystem_edit', () => {
     }
   })
 
-  it('rejects symlinks that point outside the workspace', async () => {
-    const outsideDir = join(
-      tmpdir(),
-      `fs-edit-symlink-outside-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    )
-    await mkdir(outsideDir, { recursive: true })
-    try {
-      await writeFile(join(outsideDir, 'secret.ts'), 'const secret = true')
-      await symlink(join(outsideDir, 'secret.ts'), join(tmpDir, 'secret-link'))
-      const result = await exec({
-        path: 'secret-link',
-        old_string: 'true',
-        new_string: 'false',
-      })
-      expect(result.isError).toBe(true)
-      expect(result.text).toContain('outside the selected workspace')
-    } finally {
-      await rm(outsideDir, { recursive: true, force: true })
-    }
-  })
+  it.skipIf(process.platform === 'win32')(
+    'rejects symlinks that point outside the workspace',
+    async () => {
+      const outsideDir = join(
+        tmpdir(),
+        `fs-edit-symlink-outside-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      )
+      await mkdir(outsideDir, { recursive: true })
+      try {
+        await writeFile(join(outsideDir, 'secret.ts'), 'const secret = true')
+        await symlink(
+          join(outsideDir, 'secret.ts'),
+          join(tmpDir, 'secret-link'),
+        )
+        const result = await exec({
+          path: 'secret-link',
+          old_string: 'true',
+          new_string: 'false',
+        })
+        expect(result.isError).toBe(true)
+        expect(result.text).toContain('outside the selected workspace')
+      } finally {
+        await rm(outsideDir, { recursive: true, force: true })
+      }
+    },
+  )
 })

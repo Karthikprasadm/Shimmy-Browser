@@ -6,11 +6,11 @@ import { PROVIDER_DISPLAY_NAMES } from '@browseros/shared/schemas/llm'
 import { AlertCircle, RefreshCw } from 'lucide-react'
 import { type FC, useEffect, useMemo, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import type { ProviderType } from '@/lib/llm-providers/types'
 import {
   useInvalidateCredits,
   useMarkCreditsExhausted,
 } from '@/modules/credits/credits.hooks'
-import type { ProviderType } from '@/lib/llm-providers/types'
 
 const SURVEY_DIRECTIONS = [
   'competitor',
@@ -285,7 +285,9 @@ export const ChatError: FC<ChatErrorProps> = ({
       <div className="flex items-center gap-2 text-muted-foreground">
         <AlertCircle className="h-5 w-5" />
         <span className="font-medium text-sm">
-          {view.isUpstreamRateLimit && view.providerName && view.providerName !== 'your provider'
+          {view.isUpstreamRateLimit &&
+          view.providerName &&
+          view.providerName !== 'your provider'
             ? `${view.providerName} rate limit reached`
             : view.title}
         </span>

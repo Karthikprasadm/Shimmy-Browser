@@ -195,20 +195,26 @@ describe('filesystem_grep', () => {
     }
   })
 
-  it('does not search symlinks that point outside the workspace', async () => {
-    const outsideDir = join(
-      tmpdir(),
-      `fs-grep-symlink-outside-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    )
-    await mkdir(outsideDir, { recursive: true })
-    try {
-      await writeFile(join(outsideDir, 'secret.txt'), 'secret-token')
-      await symlink(join(outsideDir, 'secret.txt'), join(tmpDir, 'secret-link'))
-      const result = await exec({ pattern: 'secret-token' })
-      expect(result.isError).toBeUndefined()
-      expect(result.text).toBe('No matches found.')
-    } finally {
-      await rm(outsideDir, { recursive: true, force: true })
-    }
-  })
+  it.skipIf(process.platform === 'win32')(
+    'does not search symlinks that point outside the workspace',
+    async () => {
+      const outsideDir = join(
+        tmpdir(),
+        `fs-grep-symlink-outside-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      )
+      await mkdir(outsideDir, { recursive: true })
+      try {
+        await writeFile(join(outsideDir, 'secret.txt'), 'secret-token')
+        await symlink(
+          join(outsideDir, 'secret.txt'),
+          join(tmpDir, 'secret-link'),
+        )
+        const result = await exec({ pattern: 'secret-token' })
+        expect(result.isError).toBeUndefined()
+        expect(result.text).toBe('No matches found.')
+      } finally {
+        await rm(outsideDir, { recursive: true, force: true })
+      }
+    },
+  )
 })

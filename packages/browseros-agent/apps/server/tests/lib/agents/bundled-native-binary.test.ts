@@ -19,20 +19,25 @@ describe('withBundledNativeBinaryPath', () => {
     tempDirs.length = 0
   })
 
-  it('prepends the bundled CLI directory once', async () => {
-    const resourcesDir = await mkdtemp(join(tmpdir(), 'browseros-native-cli-'))
-    tempDirs.push(resourcesDir)
-    const bundledDir = join(resourcesDir, 'bin', 'third_party')
-    await mkdir(bundledDir, { recursive: true })
+  it.skipIf(process.platform === 'win32')(
+    'prepends the bundled CLI directory once',
+    async () => {
+      const resourcesDir = await mkdtemp(
+        join(tmpdir(), 'browseros-native-cli-'),
+      )
+      tempDirs.push(resourcesDir)
+      const bundledDir = join(resourcesDir, 'bin', 'third_party')
+      await mkdir(bundledDir, { recursive: true })
 
-    expect(
-      withBundledNativeBinaryPath({
-        resourcesDir,
-        env: { PATH: `/opt/bin:${bundledDir}` },
-        platform: 'linux',
-      }),
-    ).toEqual({
-      PATH: `${bundledDir}:/opt/bin`,
-    })
-  })
+      expect(
+        withBundledNativeBinaryPath({
+          resourcesDir,
+          env: { PATH: `/opt/bin:${bundledDir}` },
+          platform: 'linux',
+        }),
+      ).toEqual({
+        PATH: `${bundledDir}:/opt/bin`,
+      })
+    },
+  )
 })

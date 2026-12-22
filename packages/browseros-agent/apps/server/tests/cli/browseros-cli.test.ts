@@ -30,7 +30,10 @@ interface CliResult {
 /** Builds the Go CLI once so tests exercise the shipped command binary shape. */
 function buildCli(): void {
   tmpDir = mkdtempSync(join(tmpdir(), 'browseros-cli-runtime-'))
-  cliBinary = join(tmpDir, 'browseros-cli')
+  cliBinary = join(
+    tmpDir,
+    process.platform === 'win32' ? 'browseros-cli.exe' : 'browseros-cli',
+  )
 
   const result = spawnSync('go', ['build', '-o', cliBinary, '.'], {
     cwd: cliRoot,

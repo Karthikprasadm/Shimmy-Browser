@@ -158,22 +158,28 @@ describe('filesystem_read', () => {
     }
   })
 
-  it('rejects symlinks that point outside the workspace', async () => {
-    const outsideDir = join(
-      tmpdir(),
-      `fs-read-symlink-outside-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    )
-    await mkdir(outsideDir, { recursive: true })
-    try {
-      await writeFile(join(outsideDir, 'secret.txt'), 'secret')
-      await symlink(join(outsideDir, 'secret.txt'), join(tmpDir, 'secret-link'))
-      const result = await exec({ path: 'secret-link' })
-      expect(result.isError).toBe(true)
-      expect(result.text).toContain('outside the selected workspace')
-    } finally {
-      await rm(outsideDir, { recursive: true, force: true })
-    }
-  })
+  it.skipIf(process.platform === 'win32')(
+    'rejects symlinks that point outside the workspace',
+    async () => {
+      const outsideDir = join(
+        tmpdir(),
+        `fs-read-symlink-outside-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      )
+      await mkdir(outsideDir, { recursive: true })
+      try {
+        await writeFile(join(outsideDir, 'secret.txt'), 'secret')
+        await symlink(
+          join(outsideDir, 'secret.txt'),
+          join(tmpDir, 'secret-link'),
+        )
+        const result = await exec({ path: 'secret-link' })
+        expect(result.isError).toBe(true)
+        expect(result.text).toContain('outside the selected workspace')
+      } finally {
+        await rm(outsideDir, { recursive: true, force: true })
+      }
+    },
+  )
 
   it('reads BrowserOS-generated output files', async () => {
     const outputDir = await getToolOutputDir()

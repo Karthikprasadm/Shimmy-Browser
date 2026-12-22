@@ -165,20 +165,23 @@ describe('filesystem_find', () => {
     }
   })
 
-  it('skips symlinks that point outside the workspace', async () => {
-    const outsideDir = join(
-      tmpdir(),
-      `fs-find-symlink-outside-${Date.now()}-${Math.random().toString(36).slice(2)}`,
-    )
-    await mkdir(outsideDir, { recursive: true })
-    try {
-      await writeFile(join(outsideDir, 'secret.txt'), '')
-      await symlink(outsideDir, join(tmpDir, 'outside-link'))
-      const result = await exec({ pattern: '*' })
-      expect(result.text).not.toContain('outside-link')
-      expect(result.text).not.toContain('secret.txt')
-    } finally {
-      await rm(outsideDir, { recursive: true, force: true })
-    }
-  })
+  it.skipIf(process.platform === 'win32')(
+    'skips symlinks that point outside the workspace',
+    async () => {
+      const outsideDir = join(
+        tmpdir(),
+        `fs-find-symlink-outside-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      )
+      await mkdir(outsideDir, { recursive: true })
+      try {
+        await writeFile(join(outsideDir, 'secret.txt'), '')
+        await symlink(outsideDir, join(tmpDir, 'outside-link'))
+        const result = await exec({ pattern: '*' })
+        expect(result.text).not.toContain('outside-link')
+        expect(result.text).not.toContain('secret.txt')
+      } finally {
+        await rm(outsideDir, { recursive: true, force: true })
+      }
+    },
+  )
 })

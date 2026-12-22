@@ -239,20 +239,23 @@ describe('walkFiles', () => {
     expect(files.length).toBe(0)
   })
 
-  it('returns canonical read paths for workspace symlinks', async () => {
-    await mkdir(join(tmpDir, 'target'), { recursive: true })
-    const realFile = join(tmpDir, 'target', 'real.txt')
-    await writeFile(realFile, 'ok')
-    await symlink(realFile, join(tmpDir, 'link.txt'))
+  it.skipIf(process.platform === 'win32')(
+    'returns canonical read paths for workspace symlinks',
+    async () => {
+      await mkdir(join(tmpDir, 'target'), { recursive: true })
+      const realFile = join(tmpDir, 'target', 'real.txt')
+      await writeFile(realFile, 'ok')
+      await symlink(realFile, join(tmpDir, 'link.txt'))
 
-    const files: Array<{ path: string; realPath: string }> = []
-    for await (const f of walkFiles(tmpDir, tmpDir)) {
-      files.push(f)
-    }
+      const files: Array<{ path: string; realPath: string }> = []
+      for await (const f of walkFiles(tmpDir, tmpDir)) {
+        files.push(f)
+      }
 
-    const link = files.find((f) => f.path === 'link.txt')
-    expect(link?.realPath).toBe(await realpath(realFile))
-  })
+      const link = files.find((f) => f.path === 'link.txt')
+      expect(link?.realPath).toBe(await realpath(realFile))
+    },
+  )
 })
 
 describe('filesystem path boundaries', () => {
@@ -328,14 +331,17 @@ describe('filesystem path boundaries', () => {
     ).resolves.toBe(expectedPath)
   })
 
-  it('rejects symlinks that resolve outside the workspace', async () => {
-    await writeFile(join(outsideDir, 'secret.txt'), 'secret')
-    await symlink(join(outsideDir, 'secret.txt'), join(tmpDir, 'secret-link'))
+  it.skipIf(process.platform === 'win32')(
+    'rejects symlinks that resolve outside the workspace',
+    async () => {
+      await writeFile(join(outsideDir, 'secret.txt'), 'secret')
+      await symlink(join(outsideDir, 'secret.txt'), join(tmpDir, 'secret-link'))
 
-    await expect(resolveWorkspacePath(tmpDir, 'secret-link')).rejects.toThrow(
-      'outside the selected workspace',
-    )
-  })
+      await expect(resolveWorkspacePath(tmpDir, 'secret-link')).rejects.toThrow(
+        'outside the selected workspace',
+      )
+    },
+  )
 
   it('allows write targets under an existing workspace parent', async () => {
     await mkdir(join(tmpDir, 'reports'), { recursive: true })
@@ -346,13 +352,16 @@ describe('filesystem path boundaries', () => {
     ).resolves.toBe(resolve(expectedParent, 'new', 'deep.txt'))
   })
 
-  it('rejects write targets below symlinked parents outside the workspace', async () => {
-    await symlink(outsideDir, join(tmpDir, 'outside-link'))
+  it.skipIf(process.platform === 'win32')(
+    'rejects write targets below symlinked parents outside the workspace',
+    async () => {
+      await symlink(outsideDir, join(tmpDir, 'outside-link'))
 
-    await expect(
-      resolveWorkspaceWritePath(tmpDir, 'outside-link/new.txt'),
-    ).rejects.toThrow('outside the selected workspace')
-  })
+      await expect(
+        resolveWorkspaceWritePath(tmpDir, 'outside-link/new.txt'),
+      ).rejects.toThrow('outside the selected workspace')
+    },
+  )
 
   it('accepts BrowserOS tool output paths under the dedicated output directory', async () => {
     const outputDir = await getToolOutputDir()
@@ -375,9 +384,9 @@ describe('filesystem path boundaries', () => {
     const outputDir = await getToolOutputDir()
     const nonExistentPath = join(outputDir, 'does-not-exist.md')
 
-    await expect(
-      resolveBrowserToolOutputPath(nonExistentPath),
-    ).rejects.toThrow('Path does not exist or is outside BrowserOS tool output.')
+    await expect(resolveBrowserToolOutputPath(nonExistentPath)).rejects.toThrow(
+      'Path does not exist or is outside BrowserOS tool output.',
+    )
   })
 
   it('rejects sibling BrowserOS state paths outside the output directory', async () => {
@@ -391,14 +400,17 @@ describe('filesystem path boundaries', () => {
     )
   })
 
-  it('rejects symlinked BrowserOS tool output roots', async () => {
-    const rawOutputDir = join(browserosDir, 'tool-output')
-    await symlink(outsideDir, rawOutputDir)
-    const outputPath = join(rawOutputDir, 'snapshot.md')
-    await writeFile(join(outsideDir, 'snapshot.md'), 'snapshot')
+  it.skipIf(process.platform === 'win32')(
+    'rejects symlinked BrowserOS tool output roots',
+    async () => {
+      const rawOutputDir = join(browserosDir, 'tool-output')
+      await symlink(outsideDir, rawOutputDir)
+      const outputPath = join(rawOutputDir, 'snapshot.md')
+      await writeFile(join(outsideDir, 'snapshot.md'), 'snapshot')
 
-    await expect(resolveBrowserToolOutputPath(outputPath)).rejects.toThrow(
-      'BrowserOS tool output directory must be a real directory',
-    )
-  })
+      await expect(resolveBrowserToolOutputPath(outputPath)).rejects.toThrow(
+        'BrowserOS tool output directory must be a real directory',
+      )
+    },
+  )
 })

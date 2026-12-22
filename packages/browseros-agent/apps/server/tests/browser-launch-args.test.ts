@@ -85,7 +85,7 @@ async function captureBrowserArgs(headless: boolean): Promise<string[]> {
   }
 }
 
-describe('spawnBrowser', () => {
+describe.skipIf(process.platform === 'win32')('spawnBrowser', () => {
   afterEach(async () => {
     await killBrowser()
   })

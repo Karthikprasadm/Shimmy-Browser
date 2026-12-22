@@ -72,7 +72,10 @@ export const ShieldsControl: FC<ShieldsControlProps> = ({
   }, [loadState])
 
   useEffect(() => {
-    if (open) loadState()
+    if (!open) return
+    loadState()
+    const timer = window.setInterval(loadState, 1500)
+    return () => window.clearInterval(timer)
   }, [open, loadState])
 
   const hostEnabled = host

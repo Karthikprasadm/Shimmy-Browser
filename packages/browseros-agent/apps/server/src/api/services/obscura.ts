@@ -114,3 +114,89 @@ export async function probeObscura(
     clearTimeout(timer)
   }
 }
+
+export interface ObscuraEvalResult {
+  url: string
+  value: unknown
+}
+
+/**
+ * Navigates Obscura to an `http(s):` URL over CDP WebSocket and evaluates `expression`.
+ * Used for lightweight headless agent tasks without opening Chromium tabs.
+ */
+export async function evalInObscura(
+  targetUrl: string,
+  expression: string,
+  config: ObscuraConfig = resolveObscuraConfig(),
+  timeoutMs = 15_000,
+): Promise<ObscuraEvalResult> {
+  const parsed = new URL(targetUrl)
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    throw new Error('Only http(s) URLs are allowed in Obscura')
+  }
+  const probe = await probeObscura(config)
+  if (!probe.reachable || !probe.webSocketDebuggerUrl) {
+    throw new Error(probe.error ?? 'Obscura CDP endpoint is not reachable')
+  }
+
+  const ws = new WebSocket(probe.webSocketDebuggerUrl)
+  let nextId = 1
+  const pending = new Map<
+    number,
+    { resolve: (v: unknown) => void; reject: (e: Error) => void }
+  >()
+
+  const send = (method: string, params: Record<string, unknown> = {}) =>
+    new Promise<unknown>((resolve, reject) => {
+      const id = nextId++
+      pending.set(id, { resolve, reject })
+      ws.send(JSON.stringify({ id, method, params }))
+    })
+
+  const timer = setTimeout(() => {
+    for (const entry of pending.values()) {
+      entry.reject(new Error('Obscura CDP request timed out'))
+    }
+    pending.clear()
+    ws.close()
+  }, timeoutMs)
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      ws.onopen = () => resolve()
+      ws.onerror = () =>
+        reject(new Error('Obscura WebSocket connection failed'))
+    })
+    ws.onmessage = (event) => {
+      try {
+        const msg = JSON.parse(String(event.data)) as {
+          id?: number
+          result?: unknown
+          error?: { message?: string }
+        }
+        if (typeof msg.id !== 'number') return
+        const entry = pending.get(msg.id)
+        if (!entry) return
+        pending.delete(msg.id)
+        if (msg.error) {
+          entry.reject(new Error(msg.error.message ?? 'CDP error'))
+        } else {
+          entry.resolve(msg.result)
+        }
+      } catch {
+        // Ignore non-JSON CDP events
+      }
+    }
+
+    await send('Page.navigate', { url: parsed.href })
+    const evalRes = (await send('Runtime.evaluate', {
+      expression,
+      awaitPromise: true,
+      returnByValue: true,
+    })) as { result?: { value?: unknown } }
+    return { url: parsed.href, value: evalRes?.result?.value }
+  } finally {
+    clearTimeout(timer)
+    ws.close()
+  }
+}

@@ -23,6 +23,19 @@ describe('mapTopSitesToRecentSites', () => {
     expect(site.name).toBe('Bad')
   })
 
+  it('leaves host undefined for non-http(s) urls such as extension pages', () => {
+    const [site] = mapTopSitesToRecentSites(
+      [
+        {
+          url: 'chrome-extension://bflpfmnmnokmjhmgnolecpppdbdophmk/app.html',
+          title: 'Shimmy',
+        },
+      ],
+      5,
+    )
+    expect(site.host).toBeUndefined()
+  })
+
   it('returns at most max entries', () => {
     const sites = Array.from({ length: 8 }, (_, i) => ({
       url: `https://site${i}.com`,

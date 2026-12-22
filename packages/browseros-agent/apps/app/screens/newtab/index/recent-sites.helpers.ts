@@ -14,7 +14,10 @@ export function mapTopSitesToRecentSites(
   return sites.slice(0, max).map((site) => {
     let host: string | undefined
     try {
-      host = new URL(site.url).host
+      const parsed = new URL(site.url)
+      if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        host = parsed.host
+      }
     } catch {
       // Unparseable url — the row falls back to a generic glyph.
     }
@@ -30,13 +33,13 @@ export const DEFAULT_POPULAR_SITES: readonly RecentSite[] = [
   },
   {
     name: 'Docs',
-    url: 'https://docs.browseros.com',
-    host: 'docs.browseros.com',
+    url: 'https://github.com/Karthikprasadm/Shimmy-Browser#readme',
+    host: 'github.com',
   },
   {
     name: 'Shimmy Home',
-    url: 'https://browseros.com',
-    host: 'browseros.com',
+    url: 'https://github.com/Karthikprasadm/Shimmy-Browser',
+    host: 'github.com',
   },
   {
     name: 'MDN Web Docs',

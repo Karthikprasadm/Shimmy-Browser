@@ -74,6 +74,7 @@ const { target_directory: targetDir } = JSON.parse(
 const wasmSearchDirs = [
   join(targetDir, 'wasm32-unknown-unknown', 'release'),
   join(
+    // biome-ignore lint/suspicious/noUndeclaredEnvVars: optional local Cargo override
     process.env.CARGO_BUILD_BUILD_DIR ?? '',
     'wasm32-unknown-unknown',
     'release',

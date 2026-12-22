@@ -1,23 +1,11 @@
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '[::1]'])
 
 function getConfiguredToken(): string {
-  return (
-    (
-      import.meta as ImportMeta & {
-        env?: { VITE_BROWSEROS_SESSION_TOKEN?: string }
-      }
-    ).env?.VITE_BROWSEROS_SESSION_TOKEN?.trim() ?? ''
-  )
+  return (import.meta.env.VITE_BROWSEROS_SESSION_TOKEN ?? '').trim()
 }
 
 function getConfiguredServerPort(): string {
-  return (
-    (
-      import.meta as ImportMeta & {
-        env?: { VITE_BROWSEROS_SERVER_PORT?: string }
-      }
-    ).env?.VITE_BROWSEROS_SERVER_PORT?.trim() ?? ''
-  )
+  return (import.meta.env.VITE_BROWSEROS_SERVER_PORT ?? '').trim()
 }
 
 /**

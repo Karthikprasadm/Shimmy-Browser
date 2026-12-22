@@ -92,6 +92,14 @@ export default defineConfig({
     },
   },
   vite: () => ({
+    define: {
+      'import.meta.env.VITE_BROWSEROS_SESSION_TOKEN': JSON.stringify(
+        env.VITE_BROWSEROS_SESSION_TOKEN ?? '',
+      ),
+      'import.meta.env.VITE_BROWSEROS_SERVER_PORT': JSON.stringify(
+        env.VITE_BROWSEROS_SERVER_PORT ?? '',
+      ),
+    },
     build: {
       sourcemap: 'hidden',
     },

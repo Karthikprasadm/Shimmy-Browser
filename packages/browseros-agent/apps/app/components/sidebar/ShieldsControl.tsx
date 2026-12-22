@@ -30,6 +30,22 @@ function activeHostname(url: string | undefined): string {
   }
 }
 
+function sendShieldsMessage<T>(
+  payload: Record<string, unknown>,
+  onResponse: (response: T | undefined) => void,
+) {
+  chrome.runtime?.sendMessage?.(
+    { ...payload, timestamp: Date.now() },
+    (res) => {
+      if (chrome.runtime.lastError) {
+        onResponse(undefined)
+        return
+      }
+      onResponse(res as T | undefined)
+    },
+  )
+}
+
 export const ShieldsControl: FC<ShieldsControlProps> = ({
   expanded = true,
 }) => {
@@ -40,9 +56,8 @@ export const ShieldsControl: FC<ShieldsControlProps> = ({
 
   const loadState = useCallback(() => {
     try {
-      chrome.runtime?.sendMessage?.({ type: 'shields:getState' }, (res) => {
-        if (chrome.runtime.lastError || !res) return
-        setState(res as ShieldsState)
+      sendShieldsMessage<ShieldsState>({ type: 'shields:getState' }, (res) => {
+        if (res) setState(res)
       })
       chrome.tabs?.query?.({ active: true, currentWindow: true }, (tabs) => {
         setHost(activeHostname(tabs?.[0]?.url))
@@ -68,25 +83,23 @@ export const ShieldsControl: FC<ShieldsControlProps> = ({
 
   const toggleHost = (enabled: boolean) => {
     if (!host) return
-    chrome.runtime?.sendMessage?.(
+    sendShieldsMessage<ShieldsState>(
       { type: 'shields:setHostEnabled', host, enabled },
       (res) => {
-        if (!chrome.runtime.lastError && res) {
-          setState(res as ShieldsState)
-        }
+        if (res) setState(res)
       },
     )
   }
 
   const refreshLists = () => {
     setRefreshing(true)
-    chrome.runtime?.sendMessage?.({ type: 'shields:refreshLists' }, (res) => {
-      setRefreshing(false)
-      const payload = res as { state?: ShieldsState } | undefined
-      if (!chrome.runtime.lastError && payload?.state) {
-        setState(payload.state)
-      }
-    })
+    sendShieldsMessage<{ state?: ShieldsState }>(
+      { type: 'shields:refreshLists' },
+      (res) => {
+        setRefreshing(false)
+        if (res?.state) setState(res.state)
+      },
+    )
   }
 
   const triggerButton = (

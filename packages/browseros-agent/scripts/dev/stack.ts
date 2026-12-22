@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { createHash, randomBytes } from 'node:crypto'
-import { mkdirSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawn } from 'bun'
@@ -153,6 +153,7 @@ async function main(): Promise<void> {
   const stackEnv = loadStackEnv()
   const cdpPort = Number(stackEnv.BROWSEROS_CDP_PORT) || 9333
   const serverPort = Number(stackEnv.BROWSEROS_SERVER_PORT) || 9111
+  const obscuraPort = Number(stackEnv.BROWSEROS_OBSCURA_PORT) || 9222
 
   if (process.platform === 'win32') {
     log('info', 'Cleaning up any dangling custom Chromium processes…')
@@ -166,14 +167,24 @@ async function main(): Promise<void> {
     try {
       const { execSync } = await import('node:child_process')
       execSync(
-        `powershell -Command "Get-NetTCPConnection -LocalPort ${cdpPort}, ${serverPort} -ErrorAction SilentlyContinue | ForEach-Object { Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue } | Where-Object { $_ -and ($_.ProcessName -match '^(bun|node|chrome)$') } | Stop-Process -Force -ErrorAction SilentlyContinue"`,
+        `powershell -Command "Get-NetTCPConnection -LocalPort ${cdpPort}, ${serverPort}, ${obscuraPort} -ErrorAction SilentlyContinue | ForEach-Object { Get-Process -Id $_.OwningProcess -ErrorAction SilentlyContinue } | Where-Object { $_ -and ($_.ProcessName -match '^(bun|node|chrome|obscura)$') } | Stop-Process -Force -ErrorAction SilentlyContinue"`,
       )
     } catch {}
   }
 
   stackEnv.VITE_BROWSEROS_SERVER_PORT = String(serverPort)
+  const tokenFile = join(tmpdir(), `shimmy-dev-session-${serverPort}.token`)
   if (!stackEnv.BROWSEROS_SESSION_TOKEN) {
-    stackEnv.BROWSEROS_SESSION_TOKEN = randomBytes(32).toString('hex')
+    if (existsSync(tokenFile)) {
+      stackEnv.BROWSEROS_SESSION_TOKEN = readFileSync(tokenFile, 'utf8').trim()
+    }
+    if (!stackEnv.BROWSEROS_SESSION_TOKEN) {
+      stackEnv.BROWSEROS_SESSION_TOKEN = randomBytes(32).toString('hex')
+      writeFileSync(tokenFile, stackEnv.BROWSEROS_SESSION_TOKEN, {
+        encoding: 'utf8',
+        mode: 0o600,
+      })
+    }
   }
   stackEnv.VITE_BROWSEROS_SESSION_TOKEN = stackEnv.BROWSEROS_SESSION_TOKEN
 
@@ -283,6 +294,29 @@ async function main(): Promise<void> {
     log('server', pc.yellow('CDP not responding; starting server anyway'))
   }
 
+  let obscuraProc: ReturnType<typeof spawn> | null = null
+  const obscuraBinary =
+    stackEnv.BROWSEROS_OBSCURA_BINARY ||
+    join(
+      homedir(),
+      '.obscura',
+      process.platform === 'win32' ? 'obscura.exe' : 'obscura',
+    )
+  if (existsSync(obscuraBinary)) {
+    stackEnv.BROWSEROS_OBSCURA_CDP_URL = `http://127.0.0.1:${obscuraPort}`
+    log('server', `Starting Obscura CDP server on port ${obscuraPort}…`)
+    obscuraProc = spawn({
+      cmd: [obscuraBinary, 'serve', '-p', String(obscuraPort)],
+      stdout: 'inherit',
+      stderr: 'inherit',
+    })
+    void obscuraProc.exited.then((code) => {
+      if (code !== 0) {
+        log('server', pc.yellow(`Obscura exited unexpectedly (${code})`))
+      }
+    })
+  }
+
   log('server', 'Starting MCP server…')
   const serverProc = spawn({
     cmd: ['bun', 'run', '--filter', '@browseros/server', 'start'],
@@ -296,6 +330,7 @@ async function main(): Promise<void> {
     agentProc.kill()
     browserProc.kill()
     serverProc.kill()
+    obscuraProc?.kill()
   }
 
   process.on('SIGINT', cleanup)

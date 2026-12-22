@@ -21,6 +21,11 @@ import {
 } from '../services/conversation-runs'
 import type { KlavisService } from '../services/klavis'
 import type { BrowserMcpModule } from '../services/mcp/browser-mcp-module'
+import {
+  type AgentBrowserBackend,
+  resolveObscuraConfig,
+  selectAgentBrowserBackend,
+} from '../services/obscura'
 import type { ServerActivity } from '../services/server-activity'
 import {
   type AcpChatRequest,
@@ -87,6 +92,18 @@ export function createChatRoutes(deps: ChatRouteDeps): Hono<Env> {
     const parsedBrowserRequest = isBrowserOsChatRequest(parsed) ? parsed : null
     if (!parsedBrowserRequest && !isTrustedAppRequest(c)) {
       return c.json({ error: 'Forbidden' }, 403)
+    }
+
+    const requestedBackend =
+      c.req.header('x-shimmy-browser-backend') === 'obscura'
+        ? ('obscura' as AgentBrowserBackend)
+        : undefined
+    const selectedBackend = selectAgentBrowserBackend(
+      requestedBackend,
+      resolveObscuraConfig(),
+    )
+    if (selectedBackend === 'obscura') {
+      logger.info('Selected Obscura headless backend for chat request')
     }
 
     // The provider configuration is filled from the stored row here rather than

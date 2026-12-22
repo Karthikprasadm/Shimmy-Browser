@@ -100,6 +100,7 @@ export function attachWebRequestBlocker(
   engine: AdblockEngineLike,
   webRequest: typeof chrome.webRequest,
   runtime?: ShieldsRuntime,
+  useBlocking = true,
 ): () => void {
   const listener = (
     details: chrome.webRequest.OnBeforeRequestDetails,
@@ -113,14 +114,18 @@ export function attachWebRequestBlocker(
     const method = details.method || 'GET'
     if (activeEngine.shouldBlock(details.url, sourceUrl, requestType, method)) {
       if (runtime) recordBlocked(runtime, sourceUrl || details.url)
-      return { cancel: true }
+      return useBlocking ? { cancel: true } : undefined
     }
     return undefined
   }
 
-  webRequest.onBeforeRequest.addListener(listener, { urls: ['<all_urls>'] }, [
-    'blocking',
-  ])
+  if (useBlocking) {
+    webRequest.onBeforeRequest.addListener(listener, { urls: ['<all_urls>'] }, [
+      'blocking',
+    ])
+  } else {
+    webRequest.onBeforeRequest.addListener(listener, { urls: ['<all_urls>'] })
+  }
 
   return () => {
     webRequest.onBeforeRequest.removeListener(listener)
@@ -230,6 +235,38 @@ function getSnapshot(runtime: ShieldsRuntime): ShieldsState {
   }
 }
 
+async function syncDnrAllowlistRules(
+  disabledHosts: Set<string>,
+): Promise<void> {
+  if (!chrome.declarativeNetRequest?.updateDynamicRules) return
+  try {
+    const existing = await chrome.declarativeNetRequest.getDynamicRules()
+    const removeRuleIds = existing.map((rule) => rule.id)
+    const addRules: chrome.declarativeNetRequest.Rule[] = [
+      ...disabledHosts,
+    ].map((host, idx) => ({
+      id: 100_000 + idx,
+      priority: 10_000,
+      action: {
+        type: 'allowAllRequests' as chrome.declarativeNetRequest.RuleActionType,
+      },
+      condition: {
+        requestDomains: [host],
+        resourceTypes: [
+          'main_frame' as chrome.declarativeNetRequest.ResourceType,
+        ],
+      },
+    }))
+    await chrome.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds,
+      addRules,
+    })
+  } catch (err) {
+    // biome-ignore lint/suspicious/noConsole: startup diagnostic
+    console.warn('[adblock] Failed to sync DNR allowlist rules', err)
+  }
+}
+
 function wireShieldsMessagingAndAlarms(runtime: ShieldsRuntime) {
   chrome.runtime?.onMessage?.addListener((message, _sender, sendResponse) => {
     if (!message || typeof message !== 'object') return false
@@ -252,6 +289,7 @@ function wireShieldsMessagingAndAlarms(runtime: ShieldsRuntime) {
       chrome.storage?.local
         ?.set({ [DISABLED_HOSTS_KEY]: [...runtime.disabledHosts] })
         .catch(() => undefined)
+      void syncDnrAllowlistRules(runtime.disabledHosts)
       sendResponse(getSnapshot(runtime))
       return false
     }
@@ -325,7 +363,18 @@ async function initAdblockRustWasm(): Promise<{
     lastUpdatedAt,
   }
 
-  attachWebRequestBlocker(engine, chrome.webRequest, runtime)
+  const canBlockWebRequest = Boolean(
+    await chrome.permissions
+      ?.contains?.({ permissions: ['webRequestBlocking'] })
+      .catch(() => false),
+  )
+  attachWebRequestBlocker(
+    engine,
+    chrome.webRequest,
+    runtime,
+    canBlockWebRequest,
+  )
+  void syncDnrAllowlistRules(runtime.disabledHosts)
   attachCosmeticFilter(engine, chrome.webNavigation, chrome.scripting, runtime)
   wireShieldsMessagingAndAlarms(runtime)
 

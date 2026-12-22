@@ -89,9 +89,19 @@ export default defineConfig({
       'idle',
       'webNavigation',
       'downloads',
+      'declarativeNetRequest',
       'webRequest',
       'webRequestBlocking',
     ],
+    declarative_net_request: {
+      rule_resources: [
+        {
+          id: 'shimmy_easylist',
+          enabled: true,
+          path: 'adblock/dnr-rules.json',
+        },
+      ],
+    },
     host_permissions: ['http://127.0.0.1/*', '<all_urls>'],
     content_security_policy: {
       extension_pages:

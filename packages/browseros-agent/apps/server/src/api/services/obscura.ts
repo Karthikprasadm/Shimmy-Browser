@@ -146,11 +146,17 @@ export async function evalInObscura(
     { resolve: (v: unknown) => void; reject: (e: Error) => void }
   >()
 
-  const send = (method: string, params: Record<string, unknown> = {}) =>
+  const send = (
+    method: string,
+    params: Record<string, unknown> = {},
+    sessionId?: string,
+  ) =>
     new Promise<unknown>((resolve, reject) => {
       const id = nextId++
       pending.set(id, { resolve, reject })
-      ws.send(JSON.stringify({ id, method, params }))
+      const payload: Record<string, unknown> = { id, method, params }
+      if (sessionId) payload.sessionId = sessionId
+      ws.send(JSON.stringify(payload))
     })
 
   const timer = setTimeout(() => {
@@ -188,13 +194,28 @@ export async function evalInObscura(
       }
     }
 
-    await send('Page.navigate', { url: parsed.href })
-    const evalRes = (await send('Runtime.evaluate', {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    })) as { result?: { value?: unknown } }
-    return { url: parsed.href, value: evalRes?.result?.value }
+    const { targetId } = (await send('Target.createTarget', {
+      url: parsed.href,
+    })) as { targetId: string }
+    try {
+      const { sessionId } = (await send('Target.attachToTarget', {
+        targetId,
+        flatten: true,
+      })) as { sessionId: string }
+      await send('Page.navigate', { url: parsed.href }, sessionId)
+      const evalRes = (await send(
+        'Runtime.evaluate',
+        {
+          expression,
+          awaitPromise: true,
+          returnByValue: true,
+        },
+        sessionId,
+      )) as { result?: { value?: unknown } }
+      return { url: parsed.href, value: evalRes?.result?.value }
+    } finally {
+      await send('Target.closeTarget', { targetId }).catch(() => undefined)
+    }
   } finally {
     clearTimeout(timer)
     ws.close()

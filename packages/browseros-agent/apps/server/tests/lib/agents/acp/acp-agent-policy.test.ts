@@ -56,6 +56,22 @@ function agent(
   }
 }
 
+function renderedCommand(argv: readonly string[]): string {
+  if (argv.length === 4 && argv[1] === '--eval') {
+    const payload = JSON.parse(
+      Buffer.from(argv[3] ?? '', 'base64url').toString('utf8'),
+    ) as { argv: string[]; env: Record<string, string> }
+    const argvJoined = payload.argv[0]?.toLowerCase().endsWith('cmd.exe')
+      ? payload.argv.join(' ').replace(/\^(.)/g, '$1')
+      : payload.argv.join(' ')
+    return [
+      ...Object.entries(payload.env).map(([k, v]) => `${k}=${v}`),
+      argvJoined,
+    ].join(' ')
+  }
+  return argv.join(' ')
+}
+
 function agentArgv(
   policy: Awaited<ReturnType<typeof buildAcpAgentPolicy>>,
   type: AcpAgentDefinition['type'],
@@ -91,7 +107,7 @@ describe('buildAcpAgentPolicy', () => {
     expect(policy.adapter).toBe('claude')
     expect(policy.cwd).toBe('/work/project')
     expect(policy.sessionKey).toBe('acp:claude-agent-id:conversation-1')
-    expect(agentArgv(policy, 'claude')).toContain(
+    expect(renderedCommand(agentArgv(policy, 'claude'))).toContain(
       '@agentclientprotocol/claude-agent-acp@^0.75.1',
     )
     expect(policy.mcpServers.map((server) => server.name)).toEqual([
@@ -168,9 +184,9 @@ describe('buildAcpAgentPolicy', () => {
     await store.save(record)
     expect(await store.load(record.acpxRecordId)).toBeDefined()
     // No workingDirectory set, so cwd defaults to the shared ACP workspace.
-    expect(policy.cwd).toBe('/state/browseros/agents/acp-workspace')
+    expect(policy.cwd).toBe(join('/state/browseros', 'agents', 'acp-workspace'))
     expect(policy.sessionOptions).toEqual({})
-    const renderedArgv = codexArgv.join('\n')
+    const renderedArgv = renderedCommand(codexArgv)
     expect(renderedArgv).not.toContain('CODEX_HOME')
     expect(renderedArgv).toContain('CODEX_CONFIG=')
     expect(renderedArgv).toContain('INITIAL_AGENT_MODE=agent-full-access')
@@ -214,9 +230,10 @@ describe('buildAcpAgentPolicy', () => {
     expect(policy.adapter).toBe('custom:custom-1')
     const override = policy.agentRegistryOverrides['custom:custom-1']
     if (!Array.isArray(override)) throw new Error('Expected custom argv')
-    expect(override.join(' ')).toContain('@scope/my-agent-acp')
+    const rendered = renderedCommand(override)
+    expect(rendered).toContain('@scope/my-agent-acp')
     // Custom env rides at the process-launch boundary.
-    expect(override.join(' ')).toContain('MY_AGENT_KEY=secret')
+    expect(rendered).toContain('MY_AGENT_KEY=secret')
     expect(policy.sessionOptions).toEqual({
       model: 'gpt-x',
       systemPrompt: { append: 'Extra instructions.' },

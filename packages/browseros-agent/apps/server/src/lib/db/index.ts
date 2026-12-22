@@ -44,7 +44,13 @@ export function checkpointDb(
 export function closeDb(): void {
   if (handle) {
     handle.stopAutoCheckpoint()
-    handle.sqlite.close()
+    try {
+      // Truncate WAL before closing so Windows releases -wal/-shm handles promptly.
+      handle.sqlite.exec('PRAGMA wal_checkpoint(TRUNCATE);')
+    } catch {
+      // Best-effort checkpoint during shutdown.
+    }
+    handle.sqlite.close(true)
     handle = null
   }
 }

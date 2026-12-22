@@ -25,7 +25,7 @@ afterEach(async () => {
 describe('acpWorkspaceDir', () => {
   it('is a stable path under the BrowserOS dir', () => {
     expect(acpWorkspaceDir('/home/x/.browseros')).toBe(
-      '/home/x/.browseros/agents/acp-workspace',
+      join('/home/x/.browseros', 'agents', 'acp-workspace'),
     )
   })
 })

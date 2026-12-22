@@ -43,6 +43,7 @@ const TEMPLATE_CATEGORIES: Record<string, AddProviderCategory> = {
   moonshot: 'api-key',
   azure: 'api-key',
   bedrock: 'api-key',
+  minimax: 'api-key',
   'openai-compatible': 'api-key',
   ollama: 'local',
   lmstudio: 'local',

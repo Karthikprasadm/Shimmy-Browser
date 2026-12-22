@@ -31,6 +31,7 @@ describe('resolveAcpSpawnCommand', () => {
       agentType: 'claude',
       env: { PATH: '/usr/bin' },
       resourcesDir: '/fake/resources',
+      platform: 'darwin',
       resolveBundledBun: stubBunPresent,
     })
     expect(out).not.toBeNull()
@@ -53,6 +54,7 @@ describe('resolveAcpSpawnCommand', () => {
       agentType: 'codex',
       env: { PATH: '/usr/bin' },
       resourcesDir: '/fake/resources',
+      platform: 'darwin',
       resolveBundledBun: stubBunPresent,
     })
     expect(out?.source).toBe('bundled-bun')
@@ -77,6 +79,7 @@ describe('resolveAcpSpawnCommand', () => {
       agentType: 'codex',
       env: { PATH: '/usr/bin' },
       resourcesDir: '/fake/resources',
+      platform: 'darwin',
       spawnEnv: {
         CODEX_CONFIG: codexConfig,
         INITIAL_AGENT_MODE: 'agent-full-access',
@@ -92,6 +95,7 @@ describe('resolveAcpSpawnCommand', () => {
     const out = resolveAcpSpawnCommand({
       agentType: 'claude',
       resourcesDir: '/fake/resources',
+      platform: 'darwin',
       resolveBundledBun: stubBunMissing,
     })
     expect(out?.source).toBe('host-npx-fallback')
@@ -102,6 +106,7 @@ describe('resolveAcpSpawnCommand', () => {
     const out = resolveAcpSpawnCommand({
       agentType: 'codex',
       resourcesDir: '/fake/resources',
+      platform: 'darwin',
       spawnEnv: { INITIAL_AGENT_MODE: 'agent-full-access' },
       resolveBundledBun: stubBunMissing,
     })
@@ -117,6 +122,7 @@ describe('resolveAcpSpawnCommand', () => {
     const out = resolveAcpSpawnCommand({
       agentType: 'claude',
       resourcesDir: '/Applications/BrowserOS.app/Contents/Resources',
+      platform: 'darwin',
       resolveBundledBun: () => bunWithSpaces,
     })
     const bunIndex = out.argv.indexOf(bunWithSpaces)

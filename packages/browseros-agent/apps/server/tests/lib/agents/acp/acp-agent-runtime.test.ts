@@ -600,7 +600,12 @@ describe('AcpAgentRuntime', () => {
       expect(saved.lastUserMessage).toBe('remember this')
     } finally {
       await fixture.runtime.closeAllForAgent(fixture.agent.id)
-      handle.sqlite.close()
+      try {
+        handle.sqlite.exec('PRAGMA wal_checkpoint(TRUNCATE);')
+      } catch {
+        // Best-effort checkpoint during test teardown.
+      }
+      handle.sqlite.close(true)
     }
   })
 
@@ -635,7 +640,17 @@ describe('AcpAgentRuntime', () => {
     const codexOverride =
       fixture.providerSettings[0]?.agentRegistryOverrides?.codex ?? ''
     const codexCommand = Array.isArray(codexOverride)
-      ? codexOverride.join('\n')
+      ? codexOverride.length === 4 && codexOverride[1] === '--eval'
+        ? (() => {
+            const payload = JSON.parse(
+              Buffer.from(codexOverride[3] ?? '', 'base64url').toString('utf8'),
+            ) as { argv: string[]; env: Record<string, string> }
+            return [
+              ...Object.entries(payload.env).map(([k, v]) => `${k}=${v}`),
+              ...payload.argv,
+            ].join('\n')
+          })()
+        : codexOverride.join('\n')
       : codexOverride
     expect(codexCommand).toContain('CODEX_CONFIG=')
     expect(codexCommand).toContain('"model":"gpt-5.4"')

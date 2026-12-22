@@ -67,12 +67,26 @@ function baseProbeResult(overrides: Record<string, unknown> = {}) {
   }
 }
 
+function renderedArgv(argv: readonly string[] | undefined): string {
+  if (!argv) return ''
+  if (argv.length === 4 && argv[1] === '--eval') {
+    const payload = JSON.parse(
+      Buffer.from(argv[3] ?? '', 'base64url').toString('utf8'),
+    ) as { argv: string[]; env: Record<string, string> }
+    const joined = payload.argv.join(' ')
+    return payload.argv[0]?.toLowerCase().endsWith('cmd.exe')
+      ? joined.replace(/\^(.)/g, '$1')
+      : joined
+  }
+  return argv.join(' ')
+}
+
 describe('probeAcpAgent — input shape', () => {
   it('rewrites a built-in type to the tier-2 npx command when no resourcesDir is supplied', async () => {
     nextResult = baseProbeResult()
     await probeAcpAgent({ type: 'claude' })
     expect(lastCall?.agent).toBeUndefined()
-    expect(lastCall?.argv).toContain(
+    expect(renderedArgv(lastCall?.argv)).toContain(
       '@agentclientprotocol/claude-agent-acp@^0.75.1',
     )
     expect(lastCall?.authPolicy).toBe('skip')
@@ -128,14 +142,17 @@ describe('probeAcpAgent — bundled-Bun launcher swap', () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bos-launcher-'))
     const binDir = path.join(tmpRoot, 'bin', 'third_party')
     fs.mkdirSync(binDir, { recursive: true })
-    const bunPath = path.join(binDir, 'bun')
+    const bunPath = path.join(
+      binDir,
+      process.platform === 'win32' ? 'bun.exe' : 'bun',
+    )
     fs.writeFileSync(bunPath, '#!/bin/sh\nexit 0\n', { mode: 0o755 })
 
     nextResult = baseProbeResult()
     await probeAcpAgent({ type: 'claude', resourcesDir: tmpRoot })
     expect(lastCall?.agent).toBeUndefined()
-    expect(lastCall?.argv).toContain(bunPath)
-    expect(lastCall?.argv).toContain(
+    expect(renderedArgv(lastCall?.argv)).toContain(bunPath)
+    expect(renderedArgv(lastCall?.argv)).toContain(
       '@agentclientprotocol/claude-agent-acp@^0.75.1',
     )
 
@@ -146,7 +163,7 @@ describe('probeAcpAgent — bundled-Bun launcher swap', () => {
     nextResult = baseProbeResult()
     await probeAcpAgent({ type: 'claude' })
     expect(lastCall?.agent).toBeUndefined()
-    expect(lastCall?.argv).toContain(
+    expect(renderedArgv(lastCall?.argv)).toContain(
       '@agentclientprotocol/claude-agent-acp@^0.75.1',
     )
   })
@@ -158,7 +175,9 @@ describe('probeAcpAgent — bundled-Bun launcher swap', () => {
       resourcesDir: '/nonexistent/path/that/has/no/bundled/bun',
     })
     expect(lastCall?.agent).toBeUndefined()
-    expect(lastCall?.argv).toContain('@agentclientprotocol/codex-acp@^1.10.0')
+    expect(renderedArgv(lastCall?.argv)).toContain(
+      '@agentclientprotocol/codex-acp@^1.10.0',
+    )
   })
 })
 

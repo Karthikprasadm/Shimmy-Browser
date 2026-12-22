@@ -38,9 +38,8 @@ describe('ChatAttachedTabs', () => {
       }),
     )
 
-    expect(html).toContain('Active Browser Leases (2)')
-    expect(html).toContain('#tab-101')
-    expect(html).toContain('#tab-102')
+    expect(html).toContain('Attached tabs (2)')
+    expect(html).toContain('AI has access to these tabs')
     expect(html).toContain('Google Search')
     expect(html).toContain('Google Docs')
     expect(html).not.toContain('Win 1')
@@ -69,11 +68,9 @@ describe('ChatAttachedTabs', () => {
       }),
     )
 
-    expect(html).toContain('Active Browser Leases (2)')
+    expect(html).toContain('Attached tabs (2)')
     expect(html).toContain('Win 1')
     expect(html).toContain('Win 2')
-    expect(html).toContain('#tab-101')
-    expect(html).toContain('#tab-202')
     expect(html).toContain('Browser Window 1')
     expect(html).toContain('Browser Window 2')
   })

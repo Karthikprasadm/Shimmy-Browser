@@ -228,10 +228,24 @@ type PromptSectionFn = (
   options?: BuildSystemPromptOptions,
 ) => string
 
+function getBrowserRouting(
+  _exclude: Set<string>,
+  options?: BuildSystemPromptOptions,
+): string {
+  if (!options?.obscuraAvailable) return ''
+  return `<browser_routing>
+You have two browser backends:
+- **Obscura (headless, \`obscura_fetch\`)**: Default for silent background web searches, research, and reading public pages without disturbing the user's open tabs.
+- **Shimmy Browser (visible tabs: \`tabs\`, \`navigate\`, \`snapshot\`, \`act\`, \`screenshot\`)**: Switch here whenever the user wants to watch what you are doing, asks to open a site visually, needs login/CAPTCHA/interaction, or asks to inspect/test their own website in production.
+- If \`obscura_fetch\` reports unavailable, automatically fall back to the visible Shimmy Browser tools.
+</browser_routing>`
+}
+
 const promptSections: Record<string, PromptSectionFn> = {
   'role-and-mode': getRoleAndMode,
   security: getSecurity,
   execution: getExecution,
+  'browser-routing': getBrowserRouting,
   'external-integrations': getExternalIntegrations,
   workspace: getWorkspace,
   nudges: getNudges,
@@ -254,6 +268,8 @@ export interface BuildSystemPromptOptions {
   origin?: 'sidepanel' | 'newtab'
   /** Whether this prompt's tool set includes output-only filesystem_read. */
   generatedOutputReadAvailable?: boolean
+  /** Whether headless Obscura (`obscura_fetch`) is configured and registered. */
+  obscuraAvailable?: boolean
 }
 
 export function buildSystemPrompt(options?: BuildSystemPromptOptions): string {

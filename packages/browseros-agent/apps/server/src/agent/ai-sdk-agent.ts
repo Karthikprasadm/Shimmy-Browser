@@ -33,6 +33,7 @@ import {
   normalizeMessagesForModel,
 } from './message-normalization'
 import { buildNudgeToolSet } from './nudge-tools'
+import { buildObscuraToolSet } from './obscura-tools'
 import { buildSystemPrompt } from './prompt'
 import { createLanguageModel } from './provider-factory'
 import { buildAgentReasoningConfig } from './reasoning-config'
@@ -265,11 +266,13 @@ export class AiSdkAgent {
         !config.resolvedConfig.chatMode && 'filesystem_write' in filesystemTools
           ? config.resolvedConfig.workingDir
           : undefined
+      const obscuraTools = buildObscuraToolSet()
       const tools = {
         ...internalMcp.tools,
         ...externalMcpTools,
         ...filesystemTools,
         ...buildNudgeToolSet(),
+        ...obscuraTools,
       }
 
       if (
@@ -299,6 +302,7 @@ export class AiSdkAgent {
         declinedApps: config.resolvedConfig.declinedApps,
         origin: config.resolvedConfig.origin,
         generatedOutputReadAvailable: 'filesystem_read' in filesystemTools,
+        obscuraAvailable: 'obscura_fetch' in obscuraTools,
       })
 
       // Configure compaction for context window management

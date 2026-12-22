@@ -1,5 +1,8 @@
 const DISABLED_HOSTS_KEY = 'shimmy.shields.disabledHosts'
 const STYLE_ID = 'shimmy-youtube-shields-css'
+const TOAST_ID = 'shimmy-youtube-shields-toast'
+const SKIP_OVERLAY_ID = 'shimmy-youtube-skip-overlay'
+const AD_BLOCKED_EVENT = 'shimmy:yt-ad-blocked'
 
 const YOUTUBE_AD_HIDE_CSS = `
 ytd-ad-slot-renderer,
@@ -58,19 +61,129 @@ function removeCosmeticCss(): void {
   document.getElementById(STYLE_ID)?.remove()
 }
 
+function setSkipOverlayVisible(
+  player: HTMLElement | null,
+  visible: boolean,
+): void {
+  const existing = document.getElementById(SKIP_OVERLAY_ID)
+  if (!visible || !player) {
+    existing?.remove()
+    return
+  }
+  if (existing) return
+  const overlay = document.createElement('div')
+  overlay.id = SKIP_OVERLAY_ID
+  Object.assign(overlay.style, {
+    position: 'absolute',
+    inset: '0',
+    zIndex: '2000',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    background: 'rgba(15, 15, 18, 0.72)',
+    backdropFilter: 'blur(4px)',
+    color: '#fef3c7',
+    fontFamily: 'system-ui, -apple-system, sans-serif',
+    fontSize: '14px',
+    fontWeight: '500',
+    letterSpacing: '0.01em',
+    pointerEvents: 'none',
+  })
+  overlay.textContent = 'Skipping ad…'
+  player.appendChild(overlay)
+}
+
+function showBlockedToast(count: number): void {
+  const root = document.body || document.documentElement
+  if (!root) return
+  let toast = document.getElementById(TOAST_ID)
+  if (!toast) {
+    toast = document.createElement('div')
+    toast.id = TOAST_ID
+    Object.assign(toast.style, {
+      position: 'fixed',
+      right: '20px',
+      bottom: '20px',
+      zIndex: '2147483647',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '8px',
+      padding: '10px 14px',
+      borderRadius: '9999px',
+      background: 'rgba(24, 24, 27, 0.92)',
+      color: '#fef3c7',
+      border: '1px solid rgba(251, 191, 36, 0.45)',
+      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.35)',
+      fontFamily: 'system-ui, -apple-system, sans-serif',
+      fontSize: '13px',
+      fontWeight: '500',
+      pointerEvents: 'none',
+      transition: 'opacity 180ms ease, transform 180ms ease',
+      opacity: '0',
+      transform: 'translateY(8px)',
+    })
+    root.appendChild(toast)
+  }
+  const label = count === 1 ? 'ad' : 'ads'
+  toast.textContent = `Shimmy Shields blocked ${count} YouTube ${label}`
+  if (toast.dataset.hideTimer) {
+    window.clearTimeout(Number(toast.dataset.hideTimer))
+  }
+  requestAnimationFrame(() => {
+    toast.style.opacity = '1'
+    toast.style.transform = 'translateY(0)'
+  })
+  const timer = window.setTimeout(() => {
+    toast.style.opacity = '0'
+    toast.style.transform = 'translateY(8px)'
+  }, 2800)
+  toast.dataset.hideTimer = String(timer)
+}
+
 export default defineContentScript({
   matches: ['*://*.youtube.com/*'],
   runAt: 'document_start',
   main() {
     let enabled = true
     let savedMuted: boolean | null = null
+    let savedPlaybackRate: number | null = null
     let observer: MutationObserver | null = null
     let intervalId: number | null = null
+    let lastAdToastAt = 0
+    let sessionBlockedCount = 0
 
-    const restoreAudioIfNeeded = (video: HTMLVideoElement | null) => {
-      if (savedMuted !== null && video) {
-        video.muted = savedMuted
-        savedMuted = null
+    const notifyAdBlocked = (count = 1) => {
+      if (!enabled || count <= 0) return
+      const now = Date.now()
+      sessionBlockedCount += count
+      if (now - lastAdToastAt < 1200) return
+      lastAdToastAt = now
+      showBlockedToast(sessionBlockedCount)
+    }
+
+    const onPrunedAdEvent = (event: Event) => {
+      const detail = (event as CustomEvent<{ count?: number }>).detail
+      const count =
+        typeof detail?.count === 'number' && detail.count > 0 ? detail.count : 1
+      notifyAdBlocked(count)
+    }
+
+    window.addEventListener(AD_BLOCKED_EVENT, onPrunedAdEvent)
+    window.addEventListener('yt-navigate-finish', () => {
+      sessionBlockedCount = 0
+      handleVideoAds()
+    })
+
+    const restorePlaybackIfNeeded = (video: HTMLVideoElement | null) => {
+      if (video) {
+        if (savedMuted !== null) {
+          video.muted = savedMuted
+          savedMuted = null
+        }
+        if (savedPlaybackRate !== null) {
+          video.playbackRate = savedPlaybackRate
+          savedPlaybackRate = null
+        }
       }
     }
 
@@ -87,9 +200,12 @@ export default defineContentScript({
       )
 
       if (!isAdShowing) {
-        restoreAudioIfNeeded(video)
+        setSkipOverlayVisible(player, false)
+        restorePlaybackIfNeeded(video)
         return
       }
+
+      setSkipOverlayVisible(player, true)
 
       const skipBtn = document.querySelector<HTMLButtonElement>(
         SKIP_BUTTON_SELECTORS,
@@ -102,13 +218,23 @@ export default defineContentScript({
         if (savedMuted === null) {
           savedMuted = video.muted
         }
+        if (savedPlaybackRate === null) {
+          savedPlaybackRate = video.playbackRate
+        }
         video.muted = true
-        if (Number.isFinite(video.duration) && video.duration > 0) {
+        video.playbackRate = 16
+        if (
+          video.readyState >= 1 &&
+          Number.isFinite(video.duration) &&
+          video.duration > 0
+        ) {
           if (video.currentTime < video.duration - 0.1) {
             video.currentTime = video.duration
           }
         }
       }
+
+      notifyAdBlocked(1)
     }
 
     const start = () => {
@@ -140,7 +266,8 @@ export default defineContentScript({
         intervalId = null
       }
       const video = document.querySelector<HTMLVideoElement>('video')
-      restoreAudioIfNeeded(video)
+      setSkipOverlayVisible(null, false)
+      restorePlaybackIfNeeded(video)
     }
 
     const applyDisabledHosts = (disabledHosts: unknown) => {

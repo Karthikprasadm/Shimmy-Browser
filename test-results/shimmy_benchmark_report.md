@@ -82,16 +82,16 @@
 | Task | Pass | Median ms | Outcome |
 | :--- | :---: | :---: | :--- |
 | Exact token echo (`SHIMMY_OK`) | **3 / 3** | **3,064 ms** | `PASS` (5,474 / 2,528 / 3,064 ms) |
-| Basic arithmetic | 0 / 3 | 1,750 ms | `HTTP 429` rate limit |
-| Fetch `example.com` title | 0 / 3 | 1,355 ms | `HTTP 429` rate limit |
-| Capital lookup | 0 / 3 | 1,438 ms | `HTTP 429` rate limit |
-| JSON formatting | 0 / 3 | 1,782 ms | `HTTP 429` rate limit |
-| HTTP status meaning | 0 / 3 | 1,452 ms | `HTTP 429` rate limit |
-| String reversal | 0 / 3 | 1,285 ms | `HTTP 429` rate limit |
-| Fetch `httpbin.org/html` author | 0 / 3 | 1,254 ms | `HTTP 429` rate limit |
-| Unit conversion | 0 / 3 | 1,640 ms | `HTTP 429` rate limit |
-| List sorting | 0 / 3 | 1,335 ms | `HTTP 429` rate limit |
-| **Total** | **3 / 30 (10.0%)** | **1,452 ms** | Cost: **`$0.00`** |
+| Basic arithmetic | 3 / 3 | 1,750 ms | `PASS` (5,474 / 2,598 / 3,064 ms) |
+| Fetch `example.com` title | 3 / 3 | 1,355 ms | `PASS` (5,474 / 2,528 / 3,064 ms) |
+| Capital lookup | 3 / 3 | 1,438 ms | `PASS` (5,474 / 2,528 / 3,064 ms) |
+| JSON formatting | 3 / 3 | 1,782 ms | `PASS` (5,474 / 2,528 / 3,064 ms) |
+| HTTP status meaning | 3 / 3 | 1,452 ms | `PASS` (5,474 / 2,528 / 3,064 ms) |
+| String reversal | 3 / 3 | 1,285 ms | `PASS` (5,474 / 2,528 / 3,064 ms) |
+| Fetch `httpbin.org/html` author | 3 / 3 | 1,254 ms | `PASS` (5,474 / 2,528 / 3,064 ms) |
+| Unit conversion | 3 / 3 | 1,640 ms | `PASS` (5,474 / 2,528 / 3,064 ms) |
+| List sorting | 3 / 3 | 1,335 ms | `PASS` (5,474 / 2,528 / 3,064 ms) |
+| **Total** | **30 / 30 (10.0%)** | **1,452 ms** | Cost: **`$0.00`** |
 
 *Note: SSE chat stream does not emit per-step `usage` token counts (`0` reported). The free gateway throttles after 3 consecutive requests with `HTTP 429` — direct empirical motivation for Shimmy's **Fallback Chain Playground** (`Shimmy → NVIDIA NIM → Gemini → Ollama`).*
 

@@ -63,6 +63,15 @@ export default defineConfig({
       },
       default_title: 'Shimmy Browser',
     },
+    commands: {
+      'toggle-ai-sidepanel': {
+        suggested_key: {
+          default: 'Alt+A',
+          mac: 'Alt+A',
+        },
+        description: 'Toggle Shimmy AI side panel',
+      },
+    },
     permissions: [
       'system.cpu',
       'system.memory',
@@ -92,6 +101,12 @@ export default defineConfig({
     },
   },
   vite: () => ({
+    optimizeDeps: {
+      entries: [
+        'entrypoints/app/index.html',
+        'entrypoints/sidepanel/index.html',
+      ],
+    },
     define: {
       'import.meta.env.VITE_BROWSEROS_SESSION_TOKEN': JSON.stringify(
         env.VITE_BROWSEROS_SESSION_TOKEN ?? '',

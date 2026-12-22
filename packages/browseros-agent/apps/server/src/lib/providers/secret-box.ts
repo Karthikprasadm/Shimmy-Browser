@@ -195,14 +195,17 @@ export function decryptSecret(
     throw new Error('Malformed encrypted secret envelope')
   }
   const [ivB64, tagB64, ctB64] = parts
+  const iv = Buffer.from(ivB64, 'base64')
+  const tag = Buffer.from(tagB64, 'base64')
+  if (iv.length !== IV_BYTES || tag.length !== 16) {
+    throw new Error('Malformed encrypted secret envelope')
+  }
   const key = resolveKey()
   try {
-    const decipher = createDecipheriv(
-      ALGORITHM,
-      key,
-      Buffer.from(ivB64, 'base64'),
-    )
-    decipher.setAuthTag(Buffer.from(tagB64, 'base64'))
+    const decipher = createDecipheriv(ALGORITHM, key, iv, {
+      authTagLength: 16,
+    })
+    decipher.setAuthTag(tag)
     const plaintext = Buffer.concat([
       decipher.update(Buffer.from(ctB64, 'base64')),
       decipher.final(),

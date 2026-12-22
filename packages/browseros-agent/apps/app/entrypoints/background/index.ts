@@ -274,6 +274,17 @@ export default defineBackground(() => {
     }
   })
 
+  chrome.commands.onCommand.addListener(async (command) => {
+    if (command !== 'toggle-ai-sidepanel') return
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    })
+    if (typeof tab?.id === 'number' && typeof tab.windowId === 'number') {
+      await toggleSidePanel({ tabId: tab.id, windowId: tab.windowId })
+    }
+  })
+
   /** Keep the AI side panel open when automation changes the active tab (CDP). */
   chrome.tabs.onActivated.addListener((activeInfo) => {
     chrome.storage.session

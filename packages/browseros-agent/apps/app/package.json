@@ -5,7 +5,7 @@
   "version": "0.0.156",
   "type": "module",
   "scripts": {
-    "dev": "test -d generated/graphql || bun run codegen; bun --env-file=../../.env.development wxt",
+    "dev": "bun -e \"import { existsSync } from 'node:fs'; process.exit(existsSync('generated/graphql') ? 0 : 1)\" || bun run codegen; bun --env-file=../../.env.development wxt",
     "dev:web": "serve dist/chrome-mv3-dev -p 5175 --no-clipboard",
     "build": "bun run build:adblock-wasm && bun run codegen && wxt build",
     "build:adblock-wasm": "bun run ../../scripts/build/adblock-wasm.ts",
@@ -56,7 +56,7 @@
     "@wxt-dev/storage": "^1.2.9",
     "@xyflow/react": "^12.11.5",
     "ai": "^7.0.0",
-    "better-auth": "^1.7.2",
+    "better-auth": "^1.7.31",
     "canvas-confetti": "^1.9.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

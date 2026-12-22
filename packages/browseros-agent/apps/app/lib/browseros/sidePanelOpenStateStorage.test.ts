@@ -1,4 +1,4 @@
-import { describe, expect, it, mock } from 'bun:test'
+import { afterEach, describe, expect, it, mock } from 'bun:test'
 
 const key = 'browseros.side_panel.per_window'
 const saved: Record<string, unknown> = { [key]: true }
@@ -30,6 +30,10 @@ const { sidePanelPerWindowStorage } = await import(
 const { storage } = await import('@wxt-dev/storage')
 
 describe('retired panel-sharing preference', () => {
+  afterEach(() => {
+    mock.restore()
+  })
+
   it('migrates existing true to false once, keeping the old key for compatibility', async () => {
     expect(await sidePanelPerWindowStorage.getValue()).toBe(false)
     expect(saved[key]).toBe(false)

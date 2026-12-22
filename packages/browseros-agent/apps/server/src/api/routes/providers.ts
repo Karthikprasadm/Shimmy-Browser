@@ -9,6 +9,11 @@ import { zValidator } from '@hono/zod-validator'
 import { Hono } from 'hono'
 import { z } from 'zod'
 import {
+  getLastFailoverEvent,
+  readFallbackChain,
+  writeFallbackChain,
+} from '../../lib/providers/fallback-chain'
+import {
   dbProviderStore,
   type ProviderStore,
 } from '../../lib/providers/provider-store'
@@ -17,6 +22,10 @@ import type { Env } from '../types'
 const IdParamSchema = z.object({ providerId: z.string().min(1) })
 
 const SetDefaultSchema = z.object({ providerId: z.string().min(1) })
+
+const FallbackChainSchema = z.object({
+  providerIds: z.array(z.string().min(1)).max(50),
+})
 
 /**
  * Mirrors the extension's provider config. `id` comes from the client rather
@@ -72,6 +81,19 @@ export function createProvidersRoutes(options: { store?: ProviderStore } = {}) {
         if (!updated) return c.json({ error: 'Unknown provider' }, 404)
         return c.json({ provider: await store.getDefault() })
       })
+      .get('/fallback-chain', (c) =>
+        c.json({
+          providerIds: readFallbackChain(),
+          lastFailover: getLastFailoverEvent(),
+        }),
+      )
+      .put('/fallback-chain', zValidator('json', FallbackChainSchema), (c) => {
+        const saved = writeFallbackChain(c.req.valid('json').providerIds)
+        return c.json({
+          providerIds: saved,
+          lastFailover: getLastFailoverEvent(),
+        })
+      })
       .post('/import', zValidator('json', ImportProvidersSchema), async (c) => {
         const imported: string[] = []
         const skipped: string[] = []
@@ -102,8 +124,13 @@ export function createProvidersRoutes(options: { store?: ProviderStore } = {}) {
         },
       )
       .delete('/:providerId', zValidator('param', IdParamSchema), async (c) => {
-        const deleted = await store.remove(c.req.valid('param').providerId)
+        const providerId = c.req.valid('param').providerId
+        const deleted = await store.remove(providerId)
         if (!deleted) return c.json({ error: 'Unknown provider' }, 404)
+        const currentChain = readFallbackChain()
+        if (currentChain.includes(providerId)) {
+          writeFallbackChain(currentChain.filter((id) => id !== providerId))
+        }
         return c.json({ success: true })
       })
   )

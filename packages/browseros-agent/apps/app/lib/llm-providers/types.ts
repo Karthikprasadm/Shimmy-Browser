@@ -11,6 +11,7 @@ export type ProviderType =
   | 'bedrock'
   | 'browseros'
   | 'moonshot'
+  | 'nvidia'
   | 'chatgpt-pro'
   | 'github-copilot'
   | 'qwen-code'

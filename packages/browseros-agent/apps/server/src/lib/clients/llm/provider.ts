@@ -187,6 +187,18 @@ function createMoonshotModel(config: ResolvedLLMConfig): LanguageModel {
   })(config.model)
 }
 
+function createNvidiaModel(config: ResolvedLLMConfig): LanguageModel {
+  if (!config.apiKey) throw new Error('NVIDIA NIM provider requires apiKey')
+  return createOpenAICompatible({
+    ...(config.headers && { headers: config.headers }),
+    name: 'nvidia',
+    baseURL: (config.baseUrl || 'https://integrate.api.nvidia.com/v1')
+      .trim()
+      .replace(/\/+$/, ''),
+    apiKey: config.apiKey,
+  })(config.model)
+}
+
 function createMinimaxModel(config: ResolvedLLMConfig): LanguageModel {
   if (!config.baseUrl) throw new Error('Minimax provider requires baseUrl')
   if (!config.apiKey) throw new Error('Minimax provider requires apiKey')
@@ -240,6 +252,7 @@ const PROVIDER_FACTORIES: Record<string, ProviderFactory> = {
   [LLM_PROVIDERS.BROWSEROS]: createBrowserOSModel,
   [LLM_PROVIDERS.OPENAI_COMPATIBLE]: createOpenAICompatibleModel,
   [LLM_PROVIDERS.MOONSHOT]: createMoonshotModel,
+  [LLM_PROVIDERS.NVIDIA]: createNvidiaModel,
   [LLM_PROVIDERS.CHATGPT_PRO]: createChatGPTProModel,
   [LLM_PROVIDERS.GITHUB_COPILOT]: createGitHubCopilotModel,
   [LLM_PROVIDERS.QWEN_CODE]: createQwenCodeModel,

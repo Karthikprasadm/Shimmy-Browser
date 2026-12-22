@@ -27,12 +27,14 @@ const lastCallArgs: {
   google: Record<string, unknown> | null
   openrouter: Record<string, unknown> | null
   azure: Record<string, unknown> | null
+  openaiCompatible: Record<string, unknown> | null
 } = {
   anthropic: null,
   openai: null,
   google: null,
   openrouter: null,
   azure: null,
+  openaiCompatible: null,
 }
 
 function fakeProvider(): (modelId: string) => unknown {
@@ -75,6 +77,13 @@ mock.module('@ai-sdk/azure', () => ({
   },
 }))
 
+mock.module('@ai-sdk/openai-compatible', () => ({
+  createOpenAICompatible: (args: Record<string, unknown>) => {
+    lastCallArgs.openaiCompatible = args
+    return fakeProvider()
+  },
+}))
+
 // Stub the OpenRouter-compatible fetch helper so the factory does not
 // try to reach the network for tests that never invoke the returned
 // model. Same shape as production, minus side effects.
@@ -90,6 +99,7 @@ beforeEach(() => {
   lastCallArgs.google = null
   lastCallArgs.openrouter = null
   lastCallArgs.azure = null
+  lastCallArgs.openaiCompatible = null
 })
 
 const CUSTOM_URL = 'https://api.minimax.io/anthropic'
@@ -318,5 +328,33 @@ describe('createAzureFactory baseUrl handling', () => {
         apiKey: 'az-key',
       }),
     ).rejects.toThrow(/apiKey and either resourceName or baseUrl/)
+  })
+})
+
+describe('createNvidiaFactory baseUrl handling', () => {
+  it('defaults to the NVIDIA NIM endpoint and trims trailing slashes', async () => {
+    await createLanguageModel({
+      conversationId: 'c1',
+      provider: LLM_PROVIDERS.NVIDIA,
+      model: 'meta/llama-3.3-70b-instruct',
+      apiKey: 'nvapi-test',
+    })
+    expect(lastCallArgs.openaiCompatible).toMatchObject({
+      name: 'nvidia',
+      apiKey: 'nvapi-test',
+      baseURL: 'https://integrate.api.nvidia.com/v1',
+    })
+
+    await createLanguageModel({
+      conversationId: 'c1',
+      provider: LLM_PROVIDERS.NVIDIA,
+      model: 'meta/llama-3.3-70b-instruct',
+      apiKey: 'nvapi-test',
+      baseUrl: 'https://integrate.api.nvidia.com/v1///',
+    })
+    expect(lastCallArgs.openaiCompatible).toMatchObject({
+      name: 'nvidia',
+      baseURL: 'https://integrate.api.nvidia.com/v1',
+    })
   })
 })

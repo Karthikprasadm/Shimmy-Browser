@@ -41,6 +41,12 @@ import {
   type SaveConversationInput,
 } from '../../lib/conversations/conversation-store'
 import { logger } from '../../lib/logger'
+import {
+  getFailoverCandidates,
+  readFallbackChain,
+  withPreOutputStreamFailover,
+} from '../../lib/providers/fallback-chain'
+import { dbProviderStore } from '../../lib/providers/provider-store'
 import type { KlavisService } from '../services/klavis'
 import type {
   BrowserMcpModule,
@@ -55,6 +61,7 @@ import type {
   HydratedChatRequest,
 } from '../types'
 import { resolveBrowserContextPageIds } from '../utils/resolve-browser-context-page-ids'
+import { hydrateChatProvider } from './chat-provider-config'
 import {
   describeMcpChange,
   describeModeChange,
@@ -470,6 +477,66 @@ export class ChatService {
     // or a second panel hydrates this server-owned run.
     updateMessages(session.agent.messages)
 
+    let failedOver = false
+
+    const makeStreamOnError =
+      (
+        label: string,
+        config: Pick<ResolvedAgentConfig, 'provider' | 'model'>,
+      ) =>
+      (error: unknown) => {
+        logger.error(label, {
+          conversationId: request.conversationId,
+          provider: config.provider,
+          model: config.model,
+          message: error instanceof Error ? error.message : String(error),
+        })
+        return toChatErrorText(error, { provider: config.provider })
+      }
+
+    const finalizeTurn = async (messages: UIMessage[]) => {
+      const restored = messages.map((message) =>
+        message.id === wrappedUserMessageId && message.role === 'user'
+          ? {
+              ...message,
+              parts: [{ type: 'text' as const, text: request.message }],
+            }
+          : message,
+      )
+      session.agent.messages = filterValidMessages(restored)
+      updateMessages(session.agent.messages)
+
+      // Only persist a turn that produced an assistant reply. A stream that
+      // errored before any output leaves the history ending on the user
+      // message; persisting that corrupts durable history, because the next
+      // turn reloads it and appends another user message, and the provider
+      // rejects back-to-back user messages.
+      const turnCompleted =
+        session.agent.messages[session.agent.messages.length - 1]?.role ===
+        'assistant'
+
+      logger.info('Agent execution complete', {
+        conversationId: request.conversationId,
+        totalMessages: session.agent.messages.length,
+        turnCompleted,
+      })
+
+      if (request.historyMode === 'local' && turnCompleted) {
+        await this.persistConversation({
+          id: request.conversationId,
+          messages: session.agent.messages,
+          targetType: 'browseros',
+          origin: request.origin,
+        })
+      }
+
+      if (session.scheduledPageId) {
+        const pageId = session.scheduledPageId
+        session.scheduledPageId = undefined
+        this.closeScheduledPage(pageId, request.conversationId)
+      }
+    }
+
     try {
       const stream = await createAgentUIStream({
         agent: session.agent.toolLoopAgent,
@@ -478,60 +545,94 @@ export class ChatService {
         // Without this the SDK substitutes its masking default, which discards
         // the status code, provider code, and message of every mid-stream
         // failure - including every rate limit and credit exhaustion.
-        onError: (error: unknown) => {
-          logger.error('Agent stream failed', {
-            conversationId: request.conversationId,
-            provider: agentConfig.provider,
-            model: agentConfig.model,
-            message: error instanceof Error ? error.message : String(error),
-          })
-          return toChatErrorText(error, { provider: agentConfig.provider })
-        },
+        onError: makeStreamOnError('Agent stream failed', agentConfig),
         onFinish: async ({ messages }: { messages: UIMessage[] }) => {
-          const restored = messages.map((message) =>
-            message.id === wrappedUserMessageId && message.role === 'user'
-              ? {
-                  ...message,
-                  parts: [{ type: 'text' as const, text: request.message }],
-                }
-              : message,
-          )
-          session.agent.messages = filterValidMessages(restored)
-          updateMessages(session.agent.messages)
-
-          // Only persist a turn that produced an assistant reply. A stream that
-          // errored before any output leaves the history ending on the user
-          // message; persisting that corrupts durable history, because the next
-          // turn reloads it and appends another user message, and the provider
-          // rejects back-to-back user messages.
-          const turnCompleted =
-            session.agent.messages[session.agent.messages.length - 1]?.role ===
-            'assistant'
-
-          logger.info('Agent execution complete', {
-            conversationId: request.conversationId,
-            totalMessages: session.agent.messages.length,
-            turnCompleted,
-          })
-
-          if (request.historyMode === 'local' && turnCompleted) {
-            await this.persistConversation({
-              id: request.conversationId,
-              messages: session.agent.messages,
-              targetType: 'browseros',
-              origin: request.origin,
-            })
-          }
-
-          if (session.scheduledPageId) {
-            const pageId = session.scheduledPageId
-            session.scheduledPageId = undefined
-            this.closeScheduledPage(pageId, request.conversationId)
-          }
+          if (failedOver) return
+          await finalizeTurn(messages)
         },
       })
 
-      return stream
+      const fallbackCandidates = getFailoverCandidates(
+        request.providerId,
+        readFallbackChain(),
+      )
+      if (fallbackCandidates.length === 0) {
+        return stream
+      }
+
+      return withPreOutputStreamFailover(
+        request.providerId ?? agentConfig.provider,
+        stream,
+        fallbackCandidates,
+        async (candidateId) => {
+          const hydrated = await hydrateChatProvider(
+            { ...request, providerId: candidateId },
+            {
+              get: (id) => dbProviderStore.getWithCredentials(id),
+              getDefault: () => dbProviderStore.getDefaultWithCredentials(),
+            },
+          )
+          if (!hydrated.ok) return null
+          const fallbackResolved = await resolveLLMConfig(
+            hydrated.request,
+            this.deps.browserosId,
+          )
+          const fallbackAgentConfig: ResolvedAgentConfig = {
+            ...agentConfig,
+            provider: fallbackResolved.provider,
+            model: fallbackResolved.model,
+            apiKey: fallbackResolved.apiKey,
+            baseUrl: fallbackResolved.baseUrl,
+            headers: fallbackResolved.headers,
+            resourceName: fallbackResolved.resourceName,
+            region: fallbackResolved.region,
+            accessKeyId: fallbackResolved.accessKeyId,
+            secretAccessKey: fallbackResolved.secretAccessKey,
+            sessionToken: fallbackResolved.sessionToken,
+            upstreamProvider: fallbackResolved.upstreamProvider,
+            accountId: fallbackResolved.accountId,
+          }
+          const fallbackAgent = await AiSdkAgent.create({
+            resolvedConfig: fallbackAgentConfig,
+            serverPort: this.deps.serverPort,
+            browserToolLeaseToken: session.browserToolLease.token,
+            browserContext: resolvedMessageContext,
+            browserosId: this.deps.browserosId,
+            aiSdkDevtoolsEnabled: this.deps.aiSdkDevtoolsEnabled,
+            outputFileAccess: session.outputFileAccess,
+          })
+          try {
+            failedOver = true
+            return await createAgentUIStream({
+              agent: fallbackAgent.toolLoopAgent,
+              uiMessages: promptUiMessages,
+              abortSignal,
+              onError: makeStreamOnError(
+                'Fallback agent stream failed',
+                fallbackAgentConfig,
+              ),
+              onFinish: async ({ messages }: { messages: UIMessage[] }) => {
+                try {
+                  await finalizeTurn(messages)
+                } finally {
+                  await fallbackAgent.dispose()
+                }
+              },
+            })
+          } catch (err) {
+            await fallbackAgent.dispose()
+            throw err
+          }
+        },
+        (event) => {
+          logger.warn('Switched chat stream to fallback provider', {
+            conversationId: request.conversationId,
+            fromProviderId: event.fromProviderId,
+            toProviderId: event.toProviderId,
+            reason: event.reason,
+          })
+        },
+      )
     } catch (error) {
       if (session?.scheduledPageId) {
         const pageId = session.scheduledPageId

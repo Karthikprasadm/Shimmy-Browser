@@ -32,6 +32,7 @@ import { AddProviderDialogs, useAddProvider } from './add-provider.hooks'
 import { ConfiguredTargetsList } from './ConfiguredTargetsList'
 import { useCodingAgents } from './coding-agents.hooks'
 import { useDefaultChatTarget } from './default-chat-target.hooks'
+import { FallbackChainPlayground } from './FallbackChainPlayground'
 import {
   DeleteRemoteLlmProviderDocument,
   GetRemoteLlmProvidersDocument,
@@ -297,6 +298,8 @@ export const BrowserOsAiPane: FC = () => {
           onEditAgent={addProvider.openCustomAgentEditor}
         />
       </section>
+
+      <FallbackChainPlayground providers={providers} />
 
       <AddProviderSection
         onCreateAgent={addProvider.onCreateAgent}
